@@ -462,15 +462,8 @@ var createPolicyFromFile = (function() {
 })();
 
 $(document).ready(function () {
-    (function loop_init(time) {
-        setTimeout(function() {
-            if (webpage === undefined)
-                loop_init(100);
-            else
-            {
-                initPage();
-                policyTreeAjax.getData();
-            }
-        }, time);
-    })(0);
+    onWebpageReady(function() {
+        initPage();
+        policyTreeAjax.getData();
+    });
 });

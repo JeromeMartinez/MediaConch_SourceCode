@@ -122,15 +122,8 @@ var databaseTable = (function() {
 })();
 
 $(document).ready(function() {
-    (function loop_init(time) {
-        setTimeout(function() {
-            if (webpage === undefined)
-                loop_init(100);
-            else
-            {
-                database.init();
-                database.load();
-            }
-        }, time);
-    })(0);
+    onWebpageReady(function() {
+        database.init();
+        database.load();
+    });
 });

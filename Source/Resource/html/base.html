@@ -22,6 +22,14 @@
         <script type="text/javascript">
           WEBMACHINE = '{{ webmachine }}';
           webpage = undefined;
+
+          // Call the function as soon as the application object is available
+          function onWebpageReady(callback) {
+            if (webpage === undefined)
+              $(document).one('webpageReady', callback);
+            else
+              callback();
+          }
         </script>
     </head>
     <body id="body" class="container">

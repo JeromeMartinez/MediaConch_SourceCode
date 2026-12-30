@@ -217,28 +217,17 @@ var policyListSpinner = (function() {
     };
 })();
 
-var timer_for_ready = null;
 $(document).ready(function () {
-    (function loop_init(time) {
-        timer_for_ready = setTimeout(function() {
-            if (webpage === undefined)
-                loop_init(100);
-            else
-            {
-                timer_for_ready = null;
-                initPage();
-                setTimeout(function() {
-                    publicPoliciesListAjax.getList();
+    onWebpageReady(function() {
+        initPage();
+        setTimeout(function() {
+            publicPoliciesListAjax.getList();
 
-                }, 100)
-            }
-        }, time);
-    })(0);
+        }, 100)
+    });
 });
 
 
 $(window).unload(function() {
-    if (timer_for_ready)
-        clearTimeout(timer_for_ready);
     publicPoliciesListAjax.leave();
 });

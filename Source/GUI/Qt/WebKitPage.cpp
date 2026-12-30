@@ -61,7 +61,10 @@ namespace MediaConch
 
         QWebFrame* frame = mainFrame();
         if (frame)
+        {
             frame->addToJavaScriptWindowObject("webpage", this);
+            frame->evaluateJavaScript("$(document).trigger('webpageReady');");
+        }
     }
 
     bool WebPage::acceptNavigationRequest(QWebFrame *frame, const QNetworkRequest& request,

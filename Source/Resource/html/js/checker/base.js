@@ -172,14 +172,7 @@ var checker = (function() {
 })();
 
 $(document).ready(function() {
-    (function loop_init(time) {
-        setTimeout(function() {
-            if (webpage === undefined)
-                loop_init(100);
-            else
-            {
-                checker.initPage();
-            }
-        }, time);
-    })(0);
+    onWebpageReady(function() {
+        checker.initPage();
+    });
 });
