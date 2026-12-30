@@ -8,6 +8,7 @@
 #include "NativeCommon.h"
 
 #include <QAbstractButton>
+#include <QAbstractItemView>
 #include <QApplication>
 #include <QFile>
 #include <QFontDatabase>
@@ -16,8 +17,9 @@
 #include <QPainter>
 #include <QPalette>
 #include <QPixmap>
+#include <QProxyStyle>
 #include <QSettings>
-#include <QStyleFactory>
+#include <QStyleOptionButton>
 #include <QVariant>
 #include <QWidget>
 
@@ -113,6 +115,39 @@ private:
     bool  is_primary;
 };
 
+//***************************************************************************
+// Style
+//***************************************************************************
+
+// Fusion, because the other styles do not follow the colors
+class Theme_Style : public QProxyStyle
+{
+public:
+    Theme_Style() : QProxyStyle("Fusion") {}
+
+    int styleHint(StyleHint hint, const QStyleOption* option, const QWidget* widget, QStyleHintReturn* data) const override
+    {
+        if (hint == SH_ItemView_ScrollMode)
+            return QAbstractItemView::ScrollPerPixel; // As in the web pages
+        return QProxyStyle::styleHint(hint, option, widget, data);
+    }
+
+    void drawPrimitive(PrimitiveElement element, const QStyleOption* option, QPainter* painter, const QWidget* widget) const override
+    {
+        const QStyleOptionButton* button = qstyleoption_cast<const QStyleOptionButton*>(option);
+        if (!dark || !button || (element != PE_IndicatorCheckBox && element != PE_IndicatorRadioButton))
+        {
+            QProxyStyle::drawPrimitive(element, option, painter, widget);
+            return;
+        }
+
+        // The outline is darker than the window, so not visible in dark mode
+        QStyleOptionButton copy(*button);
+        copy.palette.setColor(QPalette::Window, color("muted"));
+        QProxyStyle::drawPrimitive(element, &copy, painter, widget);
+    }
+};
+
 }
 
 //***************************************************************************
@@ -125,9 +160,8 @@ void apply_theme()
     if (use_system_theme())
         return;
 
-    QStyle* style = QStyleFactory::create("Fusion"); // Other styles do not follow the colors
     QFile file(":/native/style.qss");
-    if (!style || !file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly))
         return;
 
     // The system may be in dark mode
@@ -163,7 +197,7 @@ void apply_theme()
             if ((int)qstrlen(colors[i].name) == length)
                 sheet.replace("@" + QString(colors[i].name), dark ? colors[i].dark : colors[i].light);
 
-    QApplication::setStyle(style);
+    QApplication::setStyle(new Theme_Style);
     QApplication::setPalette(palette);
     qApp->setStyleSheet(sheet);
 }

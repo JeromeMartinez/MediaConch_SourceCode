@@ -493,7 +493,7 @@ bool ReportView::show_checks(const QString& content, bool problems_only)
     tree->model()->end();
     if (!ok)
         return false;
-    tree->content_changed(problems_only ? 2 : 0, 45, 15);
+    tree->content_changed(problems_only ? 2 : 0, 45, 0);
     setCurrentWidget(tree);
     return true;
 }

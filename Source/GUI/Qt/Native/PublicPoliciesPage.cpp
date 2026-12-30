@@ -68,8 +68,8 @@ PublicPoliciesPage::PublicPoliciesPage(MainWindow* m, OnlineClient* o)
     list->sortByColumn(0, Qt::AscendingOrder);
     list->setHeaderLabels(QStringList() << tr("Policy") << tr("Author") << tr("License"));
     list->header()->setStretchLastSection(true);
-    list->setColumnWidth(0, list->fontMetrics().averageCharWidth() * 38);
-    list->setColumnWidth(1, list->fontMetrics().averageCharWidth() * 14);
+    list->setColumnWidth(0, list->fontMetrics().averageCharWidth() * 32);
+    list->setColumnWidth(1, list->fontMetrics().averageCharWidth() * 13);
     connect(list, &QTreeWidget::itemSelectionChanged, this, &PublicPoliciesPage::selection_changed);
     status = new QLabel;
     status->setTextFormat(Qt::PlainText);

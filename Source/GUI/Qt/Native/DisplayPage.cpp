@@ -68,6 +68,7 @@ DisplayPage::DisplayPage(MainWindow* m) : QWidget(m), mainwindow(m)
     set_card(card);
     QVBoxLayout* page_layout = new QVBoxLayout(this);
     page_layout->addWidget(card);
+    list->ensurePolished(); // The height of the rows depends on the style
     reload();
 }
 

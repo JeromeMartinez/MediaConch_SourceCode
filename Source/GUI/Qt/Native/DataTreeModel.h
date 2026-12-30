@@ -88,7 +88,7 @@ public:
     explicit DataTreeView(QWidget* parent = 0);
 
     DataTreeModel*  model() { return tree_model; }
-    void            content_changed(int expand_depth, int name_width, int value_width); // Width in %
+    void            content_changed(int expand_depth, int name_width, int value_width); // Width in %, 0 for the width of the value
     void            add_tool(QWidget* widget);
 
 public Q_SLOTS:

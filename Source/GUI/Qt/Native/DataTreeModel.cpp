@@ -239,8 +239,10 @@ void DataTreeView::content_changed(int expand_depth, int name_width, int value_w
     int width = view->viewport()->width();
     view->header()->setStretchLastSection(true);
     view->setColumnWidth(0, width * name_width / 100);
-    if (tree_model->columnCount() > 2)
+    if (tree_model->columnCount() > 2 && value_width)
         view->setColumnWidth(1, width * value_width / 100);
+    else if (tree_model->columnCount() > 2)
+        view->resizeColumnToContents(1);
 }
 
 //---------------------------------------------------------------------------

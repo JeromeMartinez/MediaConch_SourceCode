@@ -42,6 +42,17 @@ QTreeView::item { padding: 3px 0; }
 QHeaderView { background: @card; }
 QHeaderView::section { background: @card; border: none; border-bottom: 2px solid @border; padding: 6px 4px; font-weight: bold; }
 
+/* Scroll bars */
+QScrollBar { background: @card; border: none; }
+QScrollBar:vertical { width: 12px; }
+QScrollBar:horizontal { height: 12px; }
+QScrollBar::handle { background: @border; border-radius: 4px; margin: 2px; }
+QScrollBar::handle:vertical { min-height: 28px; }
+QScrollBar::handle:horizontal { min-width: 28px; }
+QScrollBar::handle:hover, QScrollBar::handle:pressed { background: @muted; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+
 /* Tabs */
 QTabBar::tab { color: @accent; background: transparent; border: 1px solid transparent; border-bottom: 1px solid @line; border-top-left-radius: 4px; border-top-right-radius: 4px; padding: 7px 14px; }
 QTabBar::tab:hover { background: @button_hover; }

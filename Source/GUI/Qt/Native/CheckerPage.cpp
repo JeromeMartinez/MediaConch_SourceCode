@@ -134,6 +134,7 @@ QWidget* CheckerPage::create_options()
     fill_verbosity_combo(verbosity_combo, mainwindow->select_correct_verbosity());
     parsespeed_combo = new QComboBox;
     fill_parsespeed_combo(parsespeed_combo, to_qstring(mainwindow->select_correct_parsespeed()));
+    parsespeed_combo->setToolTip(tr("By default, only a few frames are parsed: this is fast, and enough for most of the policies"));
 
     QHBoxLayout* options = new QHBoxLayout;
     add_field(options, tr("&Policy:"), policy_combo, 1);
