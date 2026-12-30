@@ -68,7 +68,9 @@ namespace MediaConch
         bool                               mil_analyze;
 
         void                               Entry();
+        void                               request_stop();
         void                               stop();
+        bool                               is_ended();
         double                             percent_done();
         bool                               errored();
         int                                attachment_cb(struct MediaInfo_Event_Global_AttachedFile_0 *Event);
@@ -110,6 +112,7 @@ namespace MediaConch
         int  has_id(int user, long file_id);
         int remove_element(int id);
         int remove_elements(int user, const std::string& filename);
+        int remove_file(int user, long file_id);
         void clear();
 
         QueueElement* run_next();

@@ -56,6 +56,7 @@ public:
                               const std::vector<std::string>& plugins, bool mil_analyze,
                               const std::string& alias="");
     void work_finished(QueueElement* el, MediaInfoNameSpace::MediaInfo* MI);
+    void work_ended(QueueElement* el);
     bool is_finished();
 
     long element_exists(int user, const std::string& filename,
@@ -85,6 +86,8 @@ private:
     size_t                                  max_threads;
     bool                                    max_threads_modified;
     std::map<QueueElement*, QueueElement*>  working;
+    std::map<QueueElement*, QueueElement*>  stopping; // Stop is requested but they are not yet at their end
+    std::vector<QueueElement*>              started;  // All the ones having a thread, until its end
     CriticalSection                         CS;
 
     void run_element();

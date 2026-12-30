@@ -40,15 +40,29 @@ QueueElement::~QueueElement()
 }
 
 //---------------------------------------------------------------------------
-void QueueElement::stop()
+void QueueElement::request_stop()
 {
     RequestTerminate();
     MI_CS.Enter();
     if (MI)
         MI->Option(__T("File_RequestTerminate"), String());
     MI_CS.Leave();
-    while (!IsExited())
+}
+
+//---------------------------------------------------------------------------
+// The lock of the scheduler must not be held, it is needed at the end of the analysis
+void QueueElement::stop()
+{
+    request_stop();
+    while (!is_ended())
         Yield();
+}
+
+//---------------------------------------------------------------------------
+// IsExited() does not have the same meaning with all versions of ZenLib
+bool QueueElement::is_ended()
+{
+    return !IsRunning() && !IsTerminating();
 }
 
 static void __stdcall Event_CallBackFunction(unsigned char* Data_Content, size_t Data_Size, void* UserHandle_Void)
@@ -99,6 +113,7 @@ void QueueElement::Entry()
         log << "end analyze:" << file;
         scheduler->write_log_timestamp(PluginLog::LOG_LEVEL_DEBUG, log.str());
         scheduler->work_finished(this, NULL);
+        scheduler->work_ended(this);
         return;
     }
 
@@ -138,7 +153,7 @@ void QueueElement::Entry()
     for (size_t i = 0; i < options.size(); ++i)
         MI->Option(Ztring().From_UTF8(options[i].first), Ztring().From_UTF8(options[i].second));
 
-    if(!MI->Open(ZenLib::Ztring().From_UTF8(file)))
+    if (!IsTerminating() && !MI->Open(ZenLib::Ztring().From_UTF8(file)))
         error = "Unable to open file";
     if (!IsTerminating()) //If terminating was requested, file is partially parsed (and there is some thread lock because the scheduler calls the queue which calls the scheduler) //TODO: reorganize calls
         scheduler->work_finished(this, MI);
@@ -157,6 +172,8 @@ void QueueElement::Entry()
         Ztring z_path = ZenLib::Ztring().From_UTF8(real_filename);
         ZenLib::File::Delete(z_path);
     }
+
+    scheduler->work_ended(this);
 }
 
 //---------------------------------------------------------------------------
@@ -320,6 +337,25 @@ int Queue::remove_elements(int user, const std::string& filename)
                 delete *it_l;
                 it_l = it->second.erase(it_l);
             }
+    }
+    return 0;
+}
+
+int Queue::remove_file(int user, long file_id)
+{
+    std::map<QueuePriority, std::list<QueueElement*> >::iterator it = queue.begin();
+
+    for (; it != queue.end(); ++it)
+    {
+        std::list<QueueElement*>::iterator it_l = it->second.begin();
+        while (it_l != it->second.end())
+            if ((*it_l)->file_id == file_id && (*it_l)->user == user)
+            {
+                delete *it_l;
+                it_l = it->second.erase(it_l);
+            }
+            else
+                ++it_l;
     }
     return 0;
 }

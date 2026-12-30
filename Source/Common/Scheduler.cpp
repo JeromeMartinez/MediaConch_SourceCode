@@ -50,19 +50,13 @@ namespace MediaConch {
     //---------------------------------------------------------------------------
     Scheduler::~Scheduler()
     {
-        queue->clear();
         CS.Enter();
-        std::map<QueueElement*, QueueElement*>::iterator it = working.begin();
-        for (; it != working.end(); ++it)
-        {
-            if (it->first)
-            {
-                it->first->stop();
-                delete it->first;
-            }
-        }
-        working.clear();
+        max_threads = 0; // Nothing more is started
+        queue->clear();
         CS.Leave();
+
+        for (size_t i = 0; i < started.size(); ++i)
+            delete started[i]; // Stops it and waits for the end of its thread
         delete queue;
     }
 
@@ -86,10 +80,21 @@ namespace MediaConch {
     void Scheduler::run_element()
     {
         CS.Enter();
-        if (working.size() >= max_threads)
+        if (working.size() + stopping.size() >= max_threads)
         {
             CS.Leave();
             return;
+        }
+
+        for (size_t i = 0; i < started.size();)
+        {
+            if (started[i]->is_ended())
+            {
+                delete started[i];
+                started.erase(started.begin() + i);
+            }
+            else
+                ++i;
         }
 
         QueueElement *ret = queue->run_next();
@@ -100,6 +105,7 @@ namespace MediaConch {
         }
 
         working[ret] = ret;
+        started.push_back(ret);
         CS.Leave();
     }
 
@@ -136,6 +142,16 @@ namespace MediaConch {
         remove_element(el);
         CS.Leave();
         run_element();
+    }
+
+    // Last action of the thread of the element
+    void Scheduler::work_ended(QueueElement *el)
+    {
+        CS.Enter();
+        bool is_stopped = stopping.erase(el) != 0;
+        CS.Leave();
+        if (is_stopped)
+            run_element();
     }
 
     bool Scheduler::is_finished()
@@ -175,12 +191,15 @@ namespace MediaConch {
         CS.Enter();
         for (size_t i = 0; i < vec.size(); ++i)
         {
+            queue->remove_file(user, vec[i]);
+
             std::map<QueueElement*, QueueElement*>::iterator it = working.begin();
             for (; it != working.end(); ++it)
             {
                 if (it->first && it->first->user == user && it->first->file_id == vec[i])
                 {
-                    it->first->stop(); 
+                    it->first->request_stop();
+                    stopping[it->first] = it->first;
                     remove_element(it->first);
                     break;
                 }
