@@ -328,8 +328,11 @@ var checkerTable = (function() {
                 // Handle associated files (attachments)
                 if (undefined !== status.associatedFiles) {
                     $.each(status.associatedFiles, function(associatedFileId, associatedFileName) {
-                        var nodeFile = addFile(associatedFileName, associatedFileId, checker.getDataFromForm($('.tab-content .active form')));
-                        $(nodeFile).data('parent-id', statusFileId).find('.result-reload').remove();
+                        // The row already exists if the attachment was listed with the other files
+                        if (!result.$('#result-' + associatedFileId).length) {
+                            addFile(associatedFileName, associatedFileId, checker.getDataFromForm($('.tab-content .active form')));
+                        }
+                        result.$('#result-' + associatedFileId).data('parent-id', statusFileId).find('.result-reload').remove();
                     });
                     draw();
                 }
