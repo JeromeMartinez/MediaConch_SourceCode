@@ -116,10 +116,10 @@ var mediaInfoCell = (function() {
                 data : function (obj, callback) {
                     if (WEBMACHINE === 'WEB_MACHINE_KIT') {
                         report = webpage.on_fill_mediainfo_report(fileId);
-                        callback.call(this, eval(report));
+                        callback.call(this, JSON.parse(report));
                     } else {
                         webpage.on_fill_mediainfo_report(fileId, function (report) {
-                            callback.call(this, eval(report));
+                            callback.call(this, JSON.parse(report));
                         });
                     }
                 }

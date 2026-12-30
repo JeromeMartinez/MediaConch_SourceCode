@@ -78,10 +78,10 @@ var mediaTraceCell = (function() {
                 data : function (obj, callback) {
                     if (WEBMACHINE === 'WEB_MACHINE_KIT') {
                         report = webpage.on_fill_mediatrace_report(fileId);
-                        callback.call(this, eval(report));
+                        callback.call(this, JSON.parse(report));
                     } else {
                         webpage.on_fill_mediatrace_report(fileId, function (report) {
-                            callback.call(this, eval(report));
+                            callback.call(this, JSON.parse(report));
                         });
                     }
                 }

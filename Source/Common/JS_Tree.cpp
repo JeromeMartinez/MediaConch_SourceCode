@@ -203,7 +203,7 @@ void JsTree::find_inform_track_text(std::istringstream& stream, bool& sep, std::
             if (!name.empty())
             {
                 json += ", \"text\":\"";
-                json += name;
+                json += unified_json_value(name);
                 json += "\"";
             }
 
@@ -248,7 +248,7 @@ void JsTree::find_inform_block_text(std::istringstream& stream, bool& sep, std::
                 sep = true;
 
             json += "{\"type\":\"block\", \"text\":\"";
-            json += line;
+            json += unified_json_value(line);
             json += "\"";
             json += ", \"children\":[";
             bool track_sep = false;
@@ -297,7 +297,7 @@ void JsTree::find_inform_media_text(std::istringstream& stream, bool& sep, std::
                     if (!value.empty())
                     {
                         json +=", \"text\":\"";
-                        json += value;
+                        json += unified_json_value(value);
                         json += "\"";
                     }
                 }
@@ -390,7 +390,7 @@ void JsTree::find_inform_data_node(xmlNodePtr node, bool& sep, std::string& json
     {
         std::string value((const char *)value_c);
         json += ", \"data\":{\"dataValue\":\"";
-        json += value;
+        json += unified_json_value(value);
         json += "\"}";
     }
 
@@ -417,7 +417,7 @@ void JsTree::find_inform_track_type(xmlNodePtr node, bool& sep, std::string& jso
         sep = true;
 
     json += "{\"type\":\"block\", \"text\":\"";
-    json += type;
+    json += unified_json_value(type);
     json += "\"";
 
     xmlNodePtr child = node->children;
@@ -456,7 +456,7 @@ void JsTree::find_inform_media_node(xmlNodePtr node, bool& sep, std::string& jso
         sep = true;
 
     json += "{\"type\":\"block\", \"text\":\"";
-    json += file;
+    json += unified_json_value(file);
     json += "\"";
 
     xmlNodePtr child = node->children;
@@ -498,14 +498,14 @@ void JsTree::interpret_trace_data_in_block(xmlNodePtr block, std::string& json)
 
     //Block data
     json += ", \"text\":\"";
-    json += name;
+    json += unified_json_value(name);
     if (info.length())
     {
         json += " - ";
-        json += info;
+        json += unified_json_value(info);
     }
     json += " (";
-    json += size;
+    json += unified_json_value(size);
     json += " bytes)\"";
 
     //Block data
@@ -539,7 +539,7 @@ void JsTree::interpret_trace_data_in_data(xmlNodePtr data, std::string& json)
         value = std::string((const char *)value_c);
 
     json += ", \"text\":\"";
-    json += name;
+    json += unified_json_value(name);
 
     //Block data
     json += "\", \"data\":{";
@@ -585,54 +585,32 @@ void JsTree::interpret_offset(std::string& offset, bool coma, std::string& json)
 //---------------------------------------------------------------------------
 std::string JsTree::unified_json_value(const std::string& v)
 {
-    std::string value(v);
+    static const char hexa[] = "0123456789abcdef";
 
-    // \n
-    size_t pos = 0;
-    while (pos != std::string::npos)
+    std::string value;
+    value.reserve(v.length());
+    for (size_t i = 0; i < v.length(); ++i)
     {
-        pos = value.find("\\", pos);
-        if (pos != std::string::npos)
+        const unsigned char c = (unsigned char)v[i];
+        if (c == '\\' || c == '"')
         {
-            value.replace(pos, 1, "\\\\");
-            pos += 2;
+            value += '\\';
+            value += v[i];
         }
-    }
-
-    // \r
-    pos = 0;
-    while (pos != std::string::npos)
-    {
-        pos = value.find("\r", pos);
-        if (pos != std::string::npos)
+        else if (c == '\n')
+            value += "\\n";
+        else if (c == '\r')
+            value += "\\r";
+        else if (c == '\t')
+            value += "\\t";
+        else if (c < 0x20)
         {
-            value.replace(pos, 1, "\\r");
-            pos += 2;
+            value += "\\u00";
+            value += hexa[c >> 4];
+            value += hexa[c & 0x0F];
         }
-    }
-
-    // "
-    pos = 0;
-    while (pos != std::string::npos)
-    {
-        pos = value.find("\"", pos);
-        if (pos != std::string::npos)
-        {
-            value.replace(pos, 1, "\\\"");
-            pos += 2;
-        }
-    }
-
-    // back-slash
-    pos = 0;
-    while (pos != std::string::npos)
-    {
-        pos = value.find("\n", pos);
-        if (pos != std::string::npos)
-        {
-            value.replace(pos, 1, "\\n");
-            pos += 2;
-        }
+        else
+            value += v[i];
     }
 
     return value;
@@ -742,7 +720,7 @@ int JsTree::policy_to_js_tree(MediaConchLib::Policy_Policy* policy, std::string&
             for (size_t i = 0; i < policy->tags.size(); ++i)
             {    if (i)
                      ss << ",";
-                ss << "\"" << policy->tags[i] << "\"";
+                ss << "\"" << unified_json_value(policy->tags[i]) << "\"";
             }
             ss << "]";
         }
