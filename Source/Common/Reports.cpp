@@ -126,6 +126,20 @@ int Reports::checker_get_report(CheckerReport& cr, MediaConchLib::Checker_Report
 }
 
 //---------------------------------------------------------------------------
+static bool implementation_report_has_checks(const std::string& report)
+{
+    static const std::string search("checks_run=\"");
+    for (size_t pos = report.find(search); pos != std::string::npos; pos = report.find(search, pos))
+    {
+        pos += search.size();
+        if (pos < report.size() && report[pos] >= '1' && report[pos] <= '9')
+            return true;
+    }
+
+    return false;
+}
+
+//---------------------------------------------------------------------------
 int Reports::checker_validate(int user, MediaConchLib::report report, const std::vector<long>& files,
                               const std::vector<size_t>& policies_ids,
                               const std::vector<std::string>& policies_contents,
@@ -162,6 +176,7 @@ int Reports::checker_validate(int user, MediaConchLib::report report, const std:
             std::string report;
             if (get_implementation_report(user, files[i], options, report, res->valid, res->has_info, res->has_warning, err) < 0)
                 return -1;
+            res->has_checks = implementation_report_has_checks(report);
         }
         else if (report == MediaConchLib::report_MediaVeraPdf)
         {

@@ -151,7 +151,8 @@ public:
         bool                    valid;
         bool                    has_info;
         bool                    has_warning;
-        Checker_ValidateRes() : valid(true), has_info(false), has_warning(false) {}
+        bool                    has_checks; // false if the format of the file has no implementation check
+        Checker_ValidateRes() : valid(true), has_info(false), has_warning(false), has_checks(true) {}
     };
 
     struct Checker_FileInfo
