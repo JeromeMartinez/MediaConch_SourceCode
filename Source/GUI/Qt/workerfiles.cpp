@@ -696,6 +696,12 @@ bool WorkerFiles::update_unfinished_files()
     std::vector<std::string> vec;
     for (size_t i = 0; i < files.size(); ++i)
     {
+        if (isInterruptionRequested()) // Application is closing, the remaining files are checked at the next start
+        {
+            vec.insert(vec.end(), files.begin() + i, files.end());
+            break;
+        }
+
         FileRegistered* fr = get_file_registered_from_file(files[i]);
         if (!fr) // Removed
             continue;

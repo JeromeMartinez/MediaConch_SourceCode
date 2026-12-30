@@ -177,6 +177,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 MainWindow::~MainWindow()
 {
+    workerfiles.requestInterruption();
     workerfiles.quit();
     workerfiles.wait();
     delete ui;
