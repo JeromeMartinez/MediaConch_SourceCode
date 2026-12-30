@@ -576,6 +576,13 @@ void CheckerPage::check_policy(const std::vector<long>& files, int policy)
 }
 
 //---------------------------------------------------------------------------
+static bool is_attachment(const std::string& name)
+{
+    size_t pos = name.find_first_not_of("0123456789", 10);
+    return name.compare(0, 10, "attachment") == 0 && pos != std::string::npos && name[pos] == ':';
+}
+
+//---------------------------------------------------------------------------
 void CheckerPage::fill_row(const FileRegistered* file, FileRow& row)
 {
     row.id = file->file_id;
@@ -586,13 +593,22 @@ void CheckerPage::fill_row(const FileRegistered* file, FileRow& row)
     row.display = file->display < 0 ? 0 : file->display;
     row.verbosity = file->verbosity;
     row.percent = file->analyze_percent;
-    if (file->policy >= 0)
-        row.policy_name = policy_names.value(file->policy, tr("(deleted policy)"));
+    row.is_attachment = is_attachment(file->filename);
+    if (row.is_attachment)
+    {
+        // Provided by the library as "attachment1:/folder/file.mkv:name", the policy is for the container only
+        const QFileInfo info(row.name.section(':', 1));
+        row.name = info.fileName();
+        row.location = info.path();
+        row.policy = -1;
+    }
+    if (row.policy >= 0)
+        row.policy_name = policy_names.value(row.policy, tr("(deleted policy)"));
 
     if (!file->analyzed)
     {
         row.implementation = STATE_PENDING;
-        row.policy_result = file->policy >= 0 ? STATE_PENDING : STATE_NONE;
+        row.policy_result = row.policy >= 0 ? STATE_PENDING : STATE_NONE;
         return;
     }
 
@@ -600,7 +616,7 @@ void CheckerPage::fill_row(const FileRegistered* file, FileRow& row)
     row.implementation = !file->implementation_valid ? STATE_FAIL : !file->implementation_has_checks ? STATE_NOT_CHECKED
                        : file->implementation_has_warning ? STATE_WARNING
                        : file->implementation_has_info ? STATE_INFO : STATE_PASS;
-    if (file->policy >= 0)
+    if (row.policy >= 0)
         row.policy_result = !file->policy_valid ? STATE_FAIL : file->policy_has_warning ? STATE_WARNING
                           : file->policy_has_info ? STATE_INFO : STATE_PASS;
 }
@@ -757,12 +773,14 @@ void CheckerPage::apply_policy()
     {
         if (files[i].implementation == STATE_PENDING)
             ++skipped;
-        else
+        else if (!files[i].is_attachment)
             ids.push_back(files[i].id);
     }
     check_policy(ids, policy_combo->currentData().toInt());
     details_id = -1; // The policy of the report is the one of the file
-    if (skipped)
+    if (ids.empty() && !skipped)
+        mainwindow->set_msg_to_status_bar(tr("Policies are not applied to attachments"));
+    else if (skipped)
         mainwindow->set_msg_to_status_bar(tr("Files skipped because their analysis is not finished: %1").arg(skipped));
 }
 

@@ -21,7 +21,8 @@ namespace MediaConch {
 
 struct FileRow
 {
-    FileRow() : id(-1), index(0), policy(-1), display(-1), verbosity(-1), implementation(0), policy_result(0), percent(0) {}
+    FileRow() : id(-1), index(0), policy(-1), display(-1), verbosity(-1), implementation(0), policy_result(0), percent(0),
+                is_attachment(false) {}
 
     QString      key;            // Full path or URL
     long         id;
@@ -35,6 +36,7 @@ struct FileRow
     int          implementation; // Result_State
     int          policy_result;  // Result_State
     double       percent;
+    bool         is_attachment;  // Of another file
 
     bool operator==(const FileRow& r) const
     {
