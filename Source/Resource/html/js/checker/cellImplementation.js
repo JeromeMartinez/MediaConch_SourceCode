@@ -5,11 +5,11 @@ var implementationCell = (function() {
     };
 
     var success = function(data, fileId) {
-        var nodeCell = result.$('#result-' + fileId);
+        var nodeCell = $(result.row('#result-' + fileId).node());
         var nodeImplem = $(result.cell(nodeCell, 1).node());
 
         if (data.valid) {
-            if (result.$('#result-' + fileId).data('attachment') !== "true") {
+            if (nodeCell.data('attachment') !== "true") {
                 nodeImplem.addClass('success');
                 if (data.warn) {
                     var implemResultText = '<span class="implemResult"><span class="glyphicon glyphicon-warning-sign text-warning" style="color:gold" aria-hidden="true"></span> Warning</span>'
@@ -35,7 +35,7 @@ var implementationCell = (function() {
 
         nodeImplem.find('.implem-view').on('click', function(e) {
             e.preventDefault();
-            var nodeModal = result.$('#result-' + fileId);
+            var nodeModal = $(result.row('#result-' + fileId).node());
             if (!$('#modalConformance-' + fileId).length) {
                 $('.result-container').append(' \
                 <div id="modalConformance-' + fileId + '" \ class="modal fade"> \
@@ -106,13 +106,13 @@ var implementationCell = (function() {
 
         nodeImplem.find('.implem-dld').on('click', function(e) {
             e.preventDefault();
-            var nodeDld = result.$('#result-' + fileId);
+            var nodeDld = $(result.row('#result-' + fileId).node());
             checkerAjax.downloadImplementationReportUrl(fileId, nodeDld.data('tool'), nodeDld.data('display'), nodeDld.data('verbosity'));
         });
     };
 
     var error = function(fileId) {
-        var nodeCell = result.$('#result-' + fileId);
+        var nodeCell = $(result.row('#result-' + fileId).node());
         var nodeImplem = $(result.cell(nodeCell, 1).node());
         nodeImplem.addClass('danger');
         result.cell(nodeCell, 1).data('<span class="glyphicon glyphicon-remove text-danger" aria-hidden="true"></span> Server Error')

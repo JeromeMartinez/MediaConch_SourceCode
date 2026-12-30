@@ -20,6 +20,7 @@ var checkerTable = (function() {
     var init = function() {
         result = $('#result-table').DataTable({
             order: [0, 'asc'],
+            rowId: 6, // The ID is after the data of the columns, for a direct access to the row with '#result-' + fileId
             autoWidth: false,
             fixedHeader: {
                 headerOffset: $('#mco-navbar').outerHeight(true)
@@ -67,7 +68,7 @@ var checkerTable = (function() {
     }
 
     var updateFileOrAddFile = function(fileName, fileId, formValues) {
-        if (!result.$('tr.fileId-' + fileId).length) {
+        if (!result.row('#result-' + fileId).node()) {
             addFile(fileName, fileId, formValues)
         }
         else {
@@ -76,7 +77,7 @@ var checkerTable = (function() {
     };
 
     var updateFile = function(fileId, formValues) {
-        var node = result.$('#result-' + fileId);
+        var node = $(result.row('#result-' + fileId).node());
 
         // Update policy if it has changed
         if (node.data('policy') != formValues.policy) {
@@ -112,12 +113,12 @@ var checkerTable = (function() {
             '', '', '', '',
             '<span class="statusResult">In queue</span><div class="statusButton hidden"> \
             <button type="button" class="btn btn-link result-reload hidden" title="Reload result (force analyze)"><span class="glyphicon glyphicon-refresh" aria-hidden="true"></span></button> \
-            <button type="button" class="btn btn-link result-close" title="Close result"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></button></div>'
+            <button type="button" class="btn btn-link result-close" title="Close result"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></button></div>',
+            'result-' + fileId
         ] ).node();
         var nodej = $(node);
 
         // Add id
-        nodej.prop('id', 'result-' + fileId);
         nodej.addClass('fileId-' + fileId);
         nodej.data('fileId', fileId);
 
@@ -283,7 +284,7 @@ var checkerTable = (function() {
         var reports = [];
         $.each(requestedFiles, function(index, statusFileId) {
             var status = statusMulti[statusFileId];
-            var node = result.$('#result-' + statusFileId);
+            var node = $(result.row('#result-' + statusFileId).node());
             // Removed since the request
             if (undefined === status || !node.length) {
                 return;
@@ -329,10 +330,10 @@ var checkerTable = (function() {
                 if (undefined !== status.associatedFiles) {
                     $.each(status.associatedFiles, function(associatedFileId, associatedFileName) {
                         // The row already exists if the attachment was listed with the other files
-                        if (!result.$('#result-' + associatedFileId).length) {
+                        if (!result.row('#result-' + associatedFileId).node()) {
                             addFile(associatedFileName, associatedFileId, checker.getDataFromForm($('.tab-content .active form')));
                         }
-                        result.$('#result-' + associatedFileId).data('parent-id', statusFileId).find('.result-reload').remove();
+                        $(result.row('#result-' + associatedFileId).node()).data('parent-id', statusFileId).find('.result-reload').remove();
                     });
                     draw();
                 }
@@ -360,7 +361,7 @@ var checkerTable = (function() {
     // Apply policy to all results
     var applyPolicyToAll = function() {
         result.$('tr').each(function() {
-            var node = result.$('#' + $(this).prop('id'));
+            var node = $(this);
 
             if (node.data('policy') != $('#applyAllPolicy').val()) {
                 // Update policy
@@ -377,27 +378,21 @@ var checkerTable = (function() {
     };
 
     var resultRowHoverBinding = function() {
-        result.on('draw.dt', function() {
-            result.$('tr').off('mouseenter');
-            result.$('tr').off('mouseleave');
-
-            // Display buttons on checker result
-            result.$('tr').on('mouseenter', function() {
-                $(this).find('.statusResult').addClass('hidden');
-                $(this).find('.statusButton').removeClass('hidden').parent().addClass('text-center');
-                $(this).find('.policyResult').addClass('hidden');
-                $(this).find('.policyButton').removeClass('hidden').parent().addClass('text-center');
-                $(this).find('.implemResult').addClass('hidden');
-                $(this).find('.implemButton').removeClass('hidden').parent().addClass('text-center');
-            });
-            result.$('tr').on('mouseleave', function() {
-                $(this).find('.statusButton').addClass('hidden').parent().removeClass('text-center');
-                $(this).find('.statusResult').removeClass('hidden');
-                $(this).find('.policyButton').addClass('hidden').parent().removeClass('text-center');
-                $(this).find('.policyResult').removeClass('hidden');
-                $(this).find('.implemButton').addClass('hidden').parent().removeClass('text-center');
-                $(this).find('.implemResult').removeClass('hidden');
-            });
+        // Display buttons on checker result
+        $('#result-table tbody').on('mouseenter', 'tr', function() {
+            $(this).find('.statusResult').addClass('hidden');
+            $(this).find('.statusButton').removeClass('hidden').parent().addClass('text-center');
+            $(this).find('.policyResult').addClass('hidden');
+            $(this).find('.policyButton').removeClass('hidden').parent().addClass('text-center');
+            $(this).find('.implemResult').addClass('hidden');
+            $(this).find('.implemButton').removeClass('hidden').parent().addClass('text-center');
+        }).on('mouseleave', 'tr', function() {
+            $(this).find('.statusButton').addClass('hidden').parent().removeClass('text-center');
+            $(this).find('.statusResult').removeClass('hidden');
+            $(this).find('.policyButton').addClass('hidden').parent().removeClass('text-center');
+            $(this).find('.policyResult').removeClass('hidden');
+            $(this).find('.implemButton').addClass('hidden').parent().removeClass('text-center');
+            $(this).find('.implemResult').removeClass('hidden');
         });
     };
 

@@ -5,7 +5,7 @@ var policyCell = (function() {
     };
 
     var success = function(data, fileId) {
-        var nodeCell = result.$('#result-' + fileId);
+        var nodeCell = $(result.row('#result-' + fileId).node());
         var nodePolicy = $(result.cell(nodeCell, 2).node());
         var policyResultText = '<span class="policyResult">';
         if (data.valid) {
@@ -34,7 +34,7 @@ var policyCell = (function() {
     };
 
     var error = function(fileId) {
-        var nodeCell = result.$('#result-' + fileId);
+        var nodeCell = $(result.row('#result-' + fileId).node());
         var nodePolicy = $(result.cell(nodeCell, 2).node());
         nodePolicy.addClass('danger');
         result.cell(nodeCell, 2).data('<span class="glyphicon glyphicon-remove text-danger" aria-hidden="true"></span><span class="hidden">F</span> Server Error')
@@ -45,13 +45,14 @@ var policyCell = (function() {
 
         // Update cell if analysis of file is succeeded
         if ($(result.cell('#result-' + fileId, 5).node()).hasClass('success')) {
-            if (policyId !== undefined && policyId !== "-1" && policyId !== -1 && result.$('#result-' + fileId).data('attachment') !== "true") {
+            var isAttachment = $(result.row('#result-' + fileId).node()).data('attachment') == "true";
+            if (policyId !== undefined && policyId !== "-1" && policyId !== -1 && !isAttachment) {
                 reset(fileId);
                 addSpinnerToCell(fileId);
 
                 checkerAjax.policyStatus(fileId, policyId);
             }
-            else if (result.$('#result-' + fileId).data('attachment') == "true") {
+            else if (isAttachment) {
                 empty(fileId)
             } else {
                 emptyWithModal(fileId)
@@ -77,7 +78,7 @@ var policyCell = (function() {
         var nodePolicy = $(result.cell('#result-' + fileId, 2).node());
         nodePolicy.find('.policy-view').on('click', function(e) {
             e.preventDefault();
-            var nodeModal = result.$('#result-' + fileId);
+            var nodeModal = $(result.row('#result-' + fileId).node());
             if (!$('#modalPolicy-' + fileId).length) {
                 $('.result-container').append(' \
                 <div id="modalPolicy-' + fileId + '" \ class="modal fade"> \
@@ -158,7 +159,7 @@ var policyCell = (function() {
 
         nodePolicy.find('.policy-dld').on('click', function(e) {
             e.preventDefault();
-            var nodeDld = result.$('#result-' + fileId);
+            var nodeDld = $(result.row('#result-' + fileId).node());
             checkerAjax.downloadPolicyReportUrl(fileId, nodeDld.data('policy'), nodeDld.data('display'));
         });
     };

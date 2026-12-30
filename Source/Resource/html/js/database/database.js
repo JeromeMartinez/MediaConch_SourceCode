@@ -99,17 +99,11 @@ var databaseTable = (function() {
 
     // Display actions button on hover
     var resultRowHoverBinding = function() {
-        result.on('draw.dt', function() {
-            result.$('tr').off('mouseenter');
-            result.$('tr').off('mouseleave');
-
-            // Display buttons on checker result
-            result.$('tr').on('mouseenter', function() {
-                $(this).find('.statusButton').removeClass('hidden');
-            });
-            result.$('tr').on('mouseleave', function() {
-                $(this).find('.statusButton').addClass('hidden');
-            });
+        // Display buttons on checker result
+        $('#result-table tbody').on('mouseenter', 'tr', function() {
+            $(this).find('.statusButton').removeClass('hidden');
+        }).on('mouseleave', 'tr', function() {
+            $(this).find('.statusButton').addClass('hidden');
         });
     };
 
