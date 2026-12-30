@@ -466,8 +466,11 @@ void MainWindow::create_policy_from_file(const FileRegistered* file)
 
     long id = -1;
     std::string error;
+    QString err;
     if ((id = MCL.xslt_policy_create_from_file(user, file->file_id, error)) < 0)
         set_str_msg_to_status_bar(error);
+    else if (policy_save(id, err) < 0)
+        set_msg_to_status_bar(err);
 
     if (policiesView)
     {
