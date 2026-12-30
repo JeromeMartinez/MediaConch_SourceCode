@@ -7,6 +7,16 @@ var checkerTable = (function() {
     // Avoid call to checker status if it's already running
     var checkerStatusInProgress = false;
 
+    // Files of the last request to checker status
+    var requestedFiles = [];
+
+    // Files having a result which is not yet displayed
+    var analyzedFiles = [];
+
+    // Count of files per request, a low count of results avoids to block the page during their display
+    var statusLimit = 100;
+    var resultLimit = 10;
+
     var init = function() {
         result = $('#result-table').DataTable({
             order: [0, 'asc'],
@@ -29,6 +39,7 @@ var checkerTable = (function() {
         mediaInfoCell.init(result);
         mediaTraceCell.init(result);
         resultRowHoverBinding();
+        webpage.file_analyzed.connect(fileAnalyzed);
         addExisting();
     };
 
@@ -175,7 +186,8 @@ var checkerTable = (function() {
 
     var startWaitingLoop = function() {
         stopWaitingLoop();
-        waitingLoop(100, 1000);
+        requestStatus(true);
+        waitingLoop(500, 1000);
     }
 
     var stopWaitingLoop = function() {
@@ -185,54 +197,68 @@ var checkerTable = (function() {
         }
     }
 
-    var waitingLoop = function(time, iteration) {
-        // Increase delay for the loop after 1st iteration
-        if (null === waitingLoopId) {
-            time = 500;
-        }
-        waitingLoopId = setTimeout(function() {
-            var nbProcess = 0;
-            var nbProcessInProgress = 0;
-            var nbProcessLimit = 10;
-            var fileIds = [];
-            // Process visible results first
-            if ($('.statusCell.info').size() > 0) {
-                $.each($('.statusCell.info'), function(index, waitingNode) {
-                    if (!$(waitingNode).hasClass('checkInProgress')) {
-                        if (nbProcess++ < nbProcessLimit) {
-                            fileIds.push($(waitingNode).parent().data('fileId'));
-                        }
-                    }
-                    else {
-                        if (nbProcessInProgress++ < nbProcessLimit) {
-                            fileIds.push($(waitingNode).parent().data('fileId'));
-                        }
-                    }
-                })
-            }
-            // Process hidden results
-            else {
-                result.cells('.statusCell.info').every(function(currentCell) {
-                    if (!$(this.node()).hasClass('checkInProgress')) {
-                        if (nbProcess++ < nbProcessLimit) {
-                            fileIds.push($(result.row(currentCell).node()).data('fileId'));
-                        }
-                    }
-                    else {
-                        if (nbProcessInProgress++ < nbProcessLimit) {
-                            fileIds.push($(result.row(currentCell).node()).data('fileId'));
-                        }
-                    }
-                })
-            }
+    // Called by the application when the result of a file is available
+    var fileAnalyzed = function(fileId) {
+        analyzedFiles.push(fileId);
+        requestStatus(false);
+    };
 
-            // Send IDs to server if not already running
-            if (fileIds.length > 0 && !checkerStatusInProgress) {
-                checkerAjax.checkerStatus(fileIds);
+    // For several files, the visible ones are displayed first
+    var filesAnalyzed = function(fileIds) {
+        var available = {};
+        $.each(analyzedFiles.concat(fileIds), function(index, fileId) {
+            available[fileId] = true;
+        });
+        analyzedFiles = $.grep(getWaitingFiles(), function(fileId) {
+            return available[fileId];
+        });
+        requestStatus(false);
+    };
+
+    // Files without result, the visible ones first
+    var getWaitingFiles = function() {
+        var visible = [];
+        var hidden = [];
+        result.rows().nodes().each(function(node) {
+            if ($(node.cells[5]).hasClass('info')) {
+                (node.parentNode ? visible : hidden).push(node.id.replace('result-', ''));
             }
+        });
+
+        return visible.concat(hidden);
+    };
+
+    // Request the available results, else the progress of the files if requested
+    var requestStatus = function(withProgress) {
+        // The next files are requested after the answer
+        if (checkerStatusInProgress) {
+            return;
+        }
+
+        var fileIds = [];
+        while (analyzedFiles.length > 0 && fileIds.length < resultLimit) {
+            var fileId = analyzedFiles.shift();
+            if ($(result.cell('#result-' + fileId, 5).node()).hasClass('info')) {
+                fileIds.push(fileId);
+            }
+        }
+        if (0 == fileIds.length && withProgress) {
+            fileIds = getWaitingFiles().slice(0, statusLimit);
+        }
+
+        if (fileIds.length > 0) {
+            requestedFiles = fileIds;
+            checkerAjax.checkerStatus(fileIds);
+        }
+    };
+
+    // Check the progress of the files being analyzed
+    var waitingLoop = function(time, iteration) {
+        waitingLoopId = setTimeout(function() {
+            requestStatus(true);
 
             // Call the loop again
-            if (result.cells('.statusCell.info').count() > 0 && --iteration > 0) {
+            if (getWaitingFiles().length > 0 && --iteration > 0) {
                 // Increase loop delay each fifty iteration
                 if (0 == iteration % 50 && time < 10000) {
                     time += 500;
@@ -255,9 +281,18 @@ var checkerTable = (function() {
 
     var processCheckerStatusRequest = function(statusMulti) {
         var reports = [];
-        $.each(statusMulti, function(statusFileId, status) {
-            if (status.finish) {
-                var node = result.$('#result-' + statusFileId);
+        $.each(requestedFiles, function(index, statusFileId) {
+            var status = statusMulti[statusFileId];
+            var node = result.$('#result-' + statusFileId);
+            // Removed since the request
+            if (undefined === status || !node.length) {
+                return;
+            }
+
+            if (status.finish && reports.length >= resultLimit) {
+                analyzedFiles.push(statusFileId);
+            }
+            else if (status.finish) {
                 // Report type
                 node.data('tool', status.tool);
 
@@ -309,6 +344,13 @@ var checkerTable = (function() {
 
         if (reports.length > 0) {
             checkerAjax.statusReportsMulti(reports);
+        }
+
+        // Continue with the next results, without blocking the page
+        if (analyzedFiles.length > 0) {
+            setTimeout(function() {
+                requestStatus(false);
+            }, 0);
         }
     };
 
@@ -366,6 +408,7 @@ var checkerTable = (function() {
         clear: clear,
         jumpToPageContainingResultId: jumpToPageContainingResultId,
         startWaitingLoop: startWaitingLoop,
+        filesAnalyzed: filesAnalyzed,
         updateFileOrAddFile: updateFileOrAddFile,
         processCheckerStatusRequest: processCheckerStatusRequest,
         applyPolicyToAll: applyPolicyToAll,

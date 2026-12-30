@@ -163,6 +163,7 @@ MainWindow::MainWindow(QWidget *parent) :
     page->setWebChannel(channel);
     channel->registerObject("webpage", page);
 #endif
+    connect(&workerfiles, SIGNAL(file_analyzed(int)), page, SIGNAL(file_analyzed(int)));
     connect(web_view, SIGNAL(loadProgress(int)), this, SLOT(loadProgress_Custom(int)));
     connect(web_view, SIGNAL(loadFinished(bool)), this, SLOT(loadFinished_Custom(bool)));
     web_view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);

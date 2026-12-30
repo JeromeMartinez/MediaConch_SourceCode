@@ -722,6 +722,7 @@ bool WorkerFiles::update_unfinished_files()
         else
             to_update->create_policy = false;
 
+        int file_id = -1;
         working_files_mutex.lock();
         std::map<std::string, FileRegistered*>::iterator it = working_files.find(files[i]);
         if (it != working_files.end() && it->second && is_same_request(FileRegistered(*it->second), request))
@@ -733,7 +734,7 @@ bool WorkerFiles::update_unfinished_files()
                     delete to_update_files[files[i]];
                 to_update_files[files[i]] = to_update;
                 to_update_files_mutex.unlock();
-                is_finished = true;
+                file_id = fr->file_id;
             }
             else
                 delete to_update; // The progress is not saved
@@ -750,6 +751,12 @@ bool WorkerFiles::update_unfinished_files()
             delete fr;
         }
         working_files_mutex.unlock();
+
+        if (file_id >= 0)
+        {
+            is_finished = true;
+            Q_EMIT file_analyzed(file_id);
+        }
     }
 
     unfinished_files_mutex.lock();

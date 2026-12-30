@@ -412,9 +412,10 @@ namespace MediaConch
 
             QString formValues;
             on_file_selected_formValues(it->second, formValues);
-            ret += QString("{\"success\":true, \"filename\":\"%1\", \"transactionId\":%2, \"formValues\":%3}")
+            ret += QString("{\"success\":true, \"filename\":\"%1\", \"transactionId\":%2, \"analyzed\":%3, \"formValues\":%4}")
                 .arg(filename)
                 .arg(it->second->file_id)
+                .arg(it->second->analyzed ? "true" : "false")
                 .arg(formValues);
         }
 

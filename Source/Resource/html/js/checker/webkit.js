@@ -61,12 +61,15 @@ var checkerAjax = (function() {
         data = JSON.parse(res);
 
         var success = 0;
+        var analyzed = [];
         $.each(data.success, function(index, value)
         {
             if (value.success)
             {
                 success++;
                 checkerTable.updateFileOrAddFile(value.filename, value.transactionId, value.formValues);
+                if (value.analyzed)
+                    analyzed.push(value.transactionId);
             }
         });
 
@@ -74,6 +77,7 @@ var checkerAjax = (function() {
         {
             checkerTable.draw();
             checkerTable.jumpToPageContainingResultId(data.success[0].transactionId);
+            checkerTable.filesAnalyzed(analyzed);
             checkerTable.startWaitingLoop();
         }
     };

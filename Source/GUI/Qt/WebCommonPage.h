@@ -60,6 +60,9 @@ protected:
     QString      choose_file_policy_from_file();
     void         string_to_json(QString& str);
 
+Q_SIGNALS:
+    void         file_analyzed(int file_id);
+
 private Q_SLOTS:
     void         timer_menu_link();
 

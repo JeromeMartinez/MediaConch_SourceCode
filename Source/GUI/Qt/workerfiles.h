@@ -69,6 +69,9 @@ private:
     void update_delete_files_registered();
     void update_update_files_registered();
 
+Q_SIGNALS:
+    void file_analyzed(int file_id);
+
 private Q_SLOTS:
     void update_files_registered();
 
