@@ -47,6 +47,15 @@ void DisplayWindow::create_web_view_finished()
     fill_table();
 }
 
+//---------------------------------------------------------------------------
+static QString display_script(const char* function, const QString& name)
+{
+    QString value = name;
+    WebCommonPage::string_to_json(value);
+    return QString("%1(\"%2\");").arg(QString(function), value);
+}
+
+//---------------------------------------------------------------------------
 void DisplayWindow::fill_table()
 {
     std::vector<QString>& displays = main_window->get_displays();
@@ -54,16 +63,10 @@ void DisplayWindow::fill_table()
     {
         QFileInfo file(displays[i]);
 
-        QString script;
-        QString fullPath = file.absoluteFilePath();
-        if (fullPath.startsWith(":/displays"))
-            script = "addSystemDisplay";
-        else
-            script = "addUserDisplay";
-
-        script += QString("('%2');")
-            .arg(file.completeBaseName());
-        ((WebPage*)main_window->web_view->page())->use_javascript(script);
+        const char* function = "addUserDisplay";
+        if (file.absoluteFilePath().startsWith(":/displays"))
+            function = "addSystemDisplay";
+        ((WebPage*)main_window->web_view->page())->use_javascript(display_script(function, file.completeBaseName()));
     }
 }
 
@@ -151,8 +154,7 @@ int DisplayWindow::add_new_files(const QStringList& files)
             QFile::copy(files[i], str);
             displays.push_back(str);
 
-            QString script = QString("addUserDisplay('%2');").arg(file_info.completeBaseName());
-            ((WebPage*)main_window->web_view->page())->use_javascript(script);
+            ((WebPage*)main_window->web_view->page())->use_javascript(display_script("addUserDisplay", file_info.completeBaseName()));
             break;
         }
 

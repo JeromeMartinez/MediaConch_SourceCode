@@ -51,6 +51,8 @@ public:
     void         change_local_files(const QStringList& files);
     virtual void use_javascript(const QString& js) = 0;
 
+    static void  string_to_json(QString& str);
+
 protected:
     void         clean_forms();
     void         add_sub_directory_files_to_list(const QDir dir, QFileInfoList& list, bool hidden = false);
@@ -58,7 +60,6 @@ protected:
     QString      choose_file_settings();
     QString      choose_file_import_policy();
     QString      choose_file_policy_from_file();
-    void         string_to_json(QString& str);
 
 Q_SIGNALS:
     void         file_analyzed(int file_id);

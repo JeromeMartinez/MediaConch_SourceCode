@@ -15,6 +15,8 @@
 #include <QTextStream>
 #include <QDesktopServices>
 #include <QRegularExpression>
+#include <QJsonArray>
+#include <QJsonDocument>
 
 namespace MediaConch
 {
@@ -102,7 +104,7 @@ namespace MediaConch
         mainwindow->get_implementation_report(file_id, report, err, &display_i, verbosity_p);
 
         string_to_json(report);
-        QString ret = QString("{\"report\":\"%1\",\"isHtmlReport\":%2}").arg(report).arg(report_is_html(report) ? "true" : "false");
+        QString ret = QString("{\"report\":\"%1\",\"isHtmlReport\":%2}").arg(report, QString(report_is_html(report) ? "true" : "false"));
         return ret;
     }
 
@@ -135,7 +137,7 @@ namespace MediaConch
         }
 
         string_to_json(report);
-        QString ret = QString("{\"report\":\"%1\",\"isHtmlReport\":%2}").arg(report).arg(report_is_html(report) ? "true" : "false");
+        QString ret = QString("{\"report\":\"%1\",\"isHtmlReport\":%2}").arg(report, QString(report_is_html(report) ? "true" : "false"));
         return ret;
     }
 
@@ -269,8 +271,7 @@ namespace MediaConch
             QString filename = QString().fromUtf8(full_file.c_str(), full_file.size());
             string_to_json(filename);
             ret += QString("{\"success\":true, \"filename\":\"%1\", \"transactionId\":%2}")
-                .arg(filename)
-                .arg(fr->file_id);
+                .arg(filename, QString::number(fr->file_id));
         }
     }
 
@@ -284,7 +285,11 @@ namespace MediaConch
 
         QString err;
         if (err_str.size())
-            err = QString("\"error\":\"%1\"").arg(QString().fromUtf8(err_str.c_str(), err_str.size()));
+        {
+            err = QString().fromUtf8(err_str.c_str(), err_str.size());
+            string_to_json(err);
+            err = QString("\"error\":\"%1\"").arg(err);
+        }
 
         if (err.size())
         {
@@ -413,10 +418,7 @@ namespace MediaConch
             QString formValues;
             on_file_selected_formValues(it->second, formValues);
             ret += QString("{\"success\":true, \"filename\":\"%1\", \"transactionId\":%2, \"analyzed\":%3, \"formValues\":%4}")
-                .arg(filename)
-                .arg(it->second->file_id)
-                .arg(it->second->analyzed ? "true" : "false")
-                .arg(formValues);
+                .arg(filename, QString::number(it->second->file_id), QString(it->second->analyzed ? "true" : "false"), formValues);
         }
 
         on_file_selected_end(err_str, ret);
@@ -512,8 +514,9 @@ namespace MediaConch
         if (r_s_path.length())
         {
             settings.change_default_save_report_path(r_s_path);
-            use_javascript(QString("set_save_report_selected('%1');")
-                           .arg(QString().fromUtf8(settings.get_default_save_report_path().c_str())));
+            QString path = QString().fromUtf8(settings.get_default_save_report_path().c_str());
+            string_to_json(path);
+            use_javascript(QString("set_save_report_selected(\"%1\");").arg(path));
         }
         use_javascript("document.getElementById('settings_save_report_path_input').value = \"\";");
 
@@ -530,8 +533,9 @@ namespace MediaConch
         if (f_l_path.length())
         {
             settings.change_default_load_files_path(f_l_path);
-            use_javascript(QString("set_load_files_selected('%1');")
-                           .arg(QString().fromUtf8(settings.get_default_load_files_path().c_str())));
+            QString path = QString().fromUtf8(settings.get_default_load_files_path().c_str());
+            string_to_json(path);
+            use_javascript(QString("set_load_files_selected(\"%1\");").arg(path));
         }
         use_javascript("document.getElementById('settings_load_files_path_input').value = \"\";");
 
@@ -548,8 +552,9 @@ namespace MediaConch
         if (p_s_path.length())
         {
             settings.change_default_save_policy_path(p_s_path);
-            use_javascript(QString("set_save_policy_selected('%1');")
-                           .arg(QString().fromUtf8(p_s_path.c_str(), p_s_path.length())));
+            QString path = QString().fromUtf8(p_s_path.c_str(), p_s_path.length());
+            string_to_json(path);
+            use_javascript(QString("set_save_policy_selected(\"%1\");").arg(path));
         }
         use_javascript("document.getElementById('settings_save_policy_path_input').value = \"\";");
 
@@ -566,8 +571,9 @@ namespace MediaConch
         if (p_l_path.length())
         {
             settings.change_default_load_policy_path(p_l_path);
-            use_javascript(QString("set_load_policy_selected('%1');")
-                           .arg(QString().fromUtf8(p_l_path.c_str(), p_l_path.length())));
+            QString path = QString().fromUtf8(p_l_path.c_str(), p_l_path.length());
+            string_to_json(path);
+            use_javascript(QString("set_load_policy_selected(\"%1\");").arg(path));
         }
         use_javascript("document.getElementById('settings_load_policy_path_input').value = \"\";");
 
@@ -584,8 +590,9 @@ namespace MediaConch
         if (d_s_path.length())
         {
             settings.change_default_save_display_path(d_s_path);
-            use_javascript(QString("set_save_display_selected('%1');")
-                           .arg(QString().fromUtf8(d_s_path.c_str(), d_s_path.length())));
+            QString path = QString().fromUtf8(d_s_path.c_str(), d_s_path.length());
+            string_to_json(path);
+            use_javascript(QString("set_save_display_selected(\"%1\");").arg(path));
         }
         use_javascript("document.getElementById('settings_save_display_path_input').value = \"\";");
 
@@ -602,8 +609,9 @@ namespace MediaConch
         if (d_l_path.length())
         {
             settings.change_default_load_display_path(d_l_path);
-            use_javascript(QString("set_load_display_selected('%1');")
-                           .arg(QString().fromUtf8(d_l_path.c_str(), d_l_path.length())));
+            QString path = QString().fromUtf8(d_l_path.c_str(), d_l_path.length());
+            string_to_json(path);
+            use_javascript(QString("set_load_display_selected(\"%1\");").arg(path));
         }
         use_javascript("document.getElementById('settings_load_display_path_input').value = \"\";");
         file_selector.clear();
@@ -787,7 +795,7 @@ namespace MediaConch
         on_file_selected_formValues(fr, formValues);
 
         string_to_json(res);
-        QString script = QString("checkerAjax.formRequestResponse(\"%1\", %2);").arg(res).arg(formValues);
+        QString script = QString("checkerAjax.formRequestResponse(\"%1\", %2);").arg(res, formValues);
         if (script.length())
             use_javascript(script);
 
@@ -967,13 +975,14 @@ namespace MediaConch
                     QStringList opt;
                     for (size_t k = 0; k < fr->options.size(); ++k)
                         opt << QString().fromUtf8(fr->options[k].c_str(), fr->options[k].size());
-                    if (mainwindow->add_attachment_to_list(QString().fromUtf8(filename.c_str(), filename.size()),
+                    QString name = QString().fromUtf8(filename.c_str(), filename.size());
+                    if (mainwindow->add_attachment_to_list(name,
                                                            fr->policy, fr->display, fr->verbosity, opt,
                                                            err) < 0)
                         mainwindow->set_str_msg_to_status_bar(err);
 
-                    analyzed += QString("\"%1\":\"%2\"").arg(QString().number(fr->generated_id[x]))
-                        .arg(QString().fromUtf8(filename.c_str(), filename.size()));
+                    string_to_json(name);
+                    analyzed += QString("\"%1\":\"%2\"").arg(QString().number(fr->generated_id[x]), name);
                 }
                 analyzed += QString("}");
             }
@@ -1302,7 +1311,11 @@ namespace MediaConch
                                          QString().setNum(mainwindow->select_correct_display()),
                                          QString().setNum(mainwindow->select_correct_verbosity()), false, true,
                                          options, error) < 0)
-            return QString("{\"error\":\"%1\"").arg(QString().fromUtf8(error.c_str(), error.size()));
+        {
+            QString err = QString().fromUtf8(error.c_str(), error.size());
+            string_to_json(err);
+            return QString("{\"error\":\"%1\"}").arg(err);
+        }
 
         return QString("{}");
     }
@@ -1775,7 +1788,11 @@ namespace MediaConch
                 has_field = true;
         }
         if (!has_field && field.length())
-            json += QString("%1\"%2\"").arg(fields.size() > 0 ? "," : "").arg(field);
+        {
+            QString f = field;
+            string_to_json(f);
+            json += QString("%1\"%2\"").arg(fields.size() > 0 ? "," : "").arg(f);
+        }
         json += "]}";
         return json;
     }
@@ -1806,7 +1823,11 @@ namespace MediaConch
                 has_value = true;
         }
         if (!has_value && value.length())
-            json += QString("%1\"%2\"").arg(values.size() > 0 ? "," : "").arg(value);
+        {
+            QString v = value;
+            string_to_json(v);
+            json += QString("%1\"%2\"").arg(values.size() > 0 ? "," : "").arg(v);
+        }
         json += "]}";
         return json;
     }
@@ -1829,12 +1850,15 @@ namespace MediaConch
 
             QString file = QString().fromUtf8(fi.filename.c_str(), fi.filename.size());
             string_to_json(file);
-            ret += QString("{\"name\":\"%1\",\"id\":%2}").arg(file).arg(files[i]);
+            ret += QString("{\"name\":\"%1\",\"id\":%2}").arg(file, QString::number(files[i]));
         }
         ret += "]";
 
         if (error.size())
+        {
+            string_to_json(error);
             ret += QString(",\"error\":\"%1\"").arg(error);
+        }
         ret += "}";
 
         return ret;
@@ -1890,10 +1914,12 @@ namespace MediaConch
 
     void WebCommonPage::string_to_json(QString& str)
     {
-        str.replace("\"", "\\\"");
-        str.replace("\n", "\\n");
         str.replace("\r", "");
         str.replace("\t", " ");
+
+        // Array with the string, without the brackets and the quotes
+        str = QString::fromUtf8(QJsonDocument(QJsonArray() << str).toJson(QJsonDocument::Compact));
+        str = str.mid(2, str.size() - 4);
     }
 
     void WebCommonPage::call_tooltip(const QString& link)
