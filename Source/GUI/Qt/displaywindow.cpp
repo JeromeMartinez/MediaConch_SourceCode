@@ -261,6 +261,7 @@ void DisplayWindow::change_qt_scripts_in_template(QString& html)
              "        <script type=\"text/javascript\" src=\"qrc:/display.js\"></script>\n";
 #endif
     script += "        <script type=\"text/javascript\" src=\"qrc:/utils/url.js\"></script>\n";
+    script += "        <script type=\"text/javascript\" src=\"qrc:/utils/text.js\"></script>\n";
     script += "        <script type=\"text/javascript\" src=\"qrc:/menu.js\"></script>\n";
 
     QRegularExpressionMatch match = reg.match(html, pos);

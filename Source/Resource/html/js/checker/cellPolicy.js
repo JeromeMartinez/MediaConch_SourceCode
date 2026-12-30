@@ -25,7 +25,7 @@ var policyCell = (function() {
             policyResultText += '<span class="glyphicon glyphicon-remove text-danger" aria-hidden="true"></span><span class="hidden">F</span> ';
         }
 
-        policyResultText += '<span title="' + nodeCell.data('policyName') + '">' + textUtils.truncate(nodeCell.data('policyName'), 28) + '</span>';
+        policyResultText += '<span title="' + textUtils.sanitizeHtml(nodeCell.data('policyName')) + '">' + textUtils.truncate(nodeCell.data('policyName'), 28) + '</span>';
         policyResultText += '</span>';
 
         result.cell(nodeCell, 2).data('<div>' + policyResultText + '<p class="policyButton hidden"><a href="#" data-toggle="modal" data-target="#modalPolicy-' + fileId + '" title="View policy report"><span class="glyphicon glyphicon-eye-open policy-view" aria-hidden="true"></span></a><a href="#" class="policy-dld" title="Download policy report"><span class="glyphicon glyphicon-download" aria-hidden="true"></span></a></p></div>');

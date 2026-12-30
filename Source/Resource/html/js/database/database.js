@@ -48,7 +48,8 @@ var databaseTable = (function() {
 
     // Add file to table
     var addFile = function(file) {
-        var node = result.row.add( [ '<span class="contentAutoWidth" title="' + file.name + '">' + file.name + '</span>',
+        var name = textUtils.sanitizeHtml(file.name);
+        var node = result.row.add( [ '<span class="contentAutoWidth" title="' + name + '">' + name + '</span>',
             '<span>&nbsp;</span><div class="statusButton hidden"> \
             <button type="button" class="btn btn-link add-checker" title="Add to checker"><span class="glyphicon glyphicon-plus" aria-hidden="true"></span></button> \
             <button type="button" class="btn btn-link result-close" title="Delete file from database"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></button></div>'

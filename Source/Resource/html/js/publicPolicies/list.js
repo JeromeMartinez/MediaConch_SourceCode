@@ -77,8 +77,8 @@ var publicPoliciesList = (function() {
             <span class="policyDescription">' + policy.description + '</span> \
         </header> \
         <p class="policyInfos"> \
-            <span class="policyAuthor">Maintainer: ' + policy.user.name + '</span> \
-            <span class="policyLicense">License: ' + policy.license + '</span> \
+            <span class="policyAuthor">Maintainer: ' + textUtils.sanitizeHtml(policy.user.name) + '</span> \
+            <span class="policyLicense">License: ' + textUtils.sanitizeHtml(policy.license) + '</span> \
         </p> \
         <div class="policyActions row text-left"> \
             ' + userButton + ' \

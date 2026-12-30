@@ -99,7 +99,7 @@ void CheckerWindow::create_policy_options(QString& policies)
             if ((int)list.policies->at(i)->id == selected_policy)
                 system_policy += QString("selected=\"selected\" ");
             system_policy += QString("value=\"%1\">%2</option>")
-                .arg(list.policies->at(i)->id).arg(QString().fromUtf8(list.policies->at(i)->name.c_str(), list.policies->at(i)->name.length()));
+                .arg(list.policies->at(i)->id).arg(QString().fromUtf8(list.policies->at(i)->name.c_str(), list.policies->at(i)->name.length()).toHtmlEscaped());
         }
         else
         {
@@ -107,7 +107,7 @@ void CheckerWindow::create_policy_options(QString& policies)
             if ((int)list.policies->at(i)->id == selected_policy)
                 user_policy += QString("selected=\"selected\" ");
             user_policy += QString("value=\"%1\">%2</option>")
-                .arg(list.policies->at(i)->id).arg(QString().fromUtf8(list.policies->at(i)->name.c_str(), list.policies->at(i)->name.length()));
+                .arg(list.policies->at(i)->id).arg(QString().fromUtf8(list.policies->at(i)->name.c_str(), list.policies->at(i)->name.length()).toHtmlEscaped());
         }
     }
 
@@ -145,7 +145,7 @@ void CheckerWindow::create_displays_options(QString& displays)
             if ((int)i == selected_display)
                 system_display += QString("selected=\"selected\" ");
             system_display += QString("value=\"%1\">%2</option>")
-                .arg((int)i).arg(file.baseName());
+                .arg((int)i).arg(file.baseName().toHtmlEscaped());
         }
         else
         {
@@ -153,7 +153,7 @@ void CheckerWindow::create_displays_options(QString& displays)
             if ((int)i == selected_display)
                 user_display += QString("selected=\"selected\" ");
             user_display += QString("value=\"%1\">%2</option>")
-                .arg((int)i).arg(file.baseName());
+                .arg((int)i).arg(file.baseName().toHtmlEscaped());
         }
     }
 

@@ -49,6 +49,7 @@ var policyTree = (function() {
                         return true;
                     }
                 },
+                force_text: true,
                 multiple: false,
                 dblclick_toggle: true,
             },

@@ -109,7 +109,7 @@ var checkerTable = (function() {
             fileNameSplitted = fileNameSplitted.pop();
         else
             fileNameSplitted = "";
-        var node = result.row.add( [ '<span title="' + fileName + '">' + textUtils.truncate(fileNameSplitted, 28) + '</span>',
+        var node = result.row.add( [ '<span title="' + textUtils.sanitizeHtml(fileName) + '">' + textUtils.truncate(fileNameSplitted, 28) + '</span>',
             '', '', '', '',
             '<span class="statusResult">In queue</span><div class="statusButton hidden"> \
             <button type="button" class="btn btn-link result-reload hidden" title="Reload result (force analyze)"><span class="glyphicon glyphicon-refresh" aria-hidden="true"></span></button> \

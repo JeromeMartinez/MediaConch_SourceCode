@@ -1,4 +1,8 @@
 var policyTreeRulesMI = (function() {
+    var addSelectedOption = function(field, value) {
+        $(field).append($('<option>', {value: value, text: value, selected: true}));
+    }
+
     var display = function(node) {
         // Check if rule is part of a policy system
         var system = true;
@@ -48,13 +52,13 @@ var policyTreeRulesMI = (function() {
                 $('#xslPolicyRule_occurrence option[value="' + node.data.occurrence + '"]').prop('selected', true);
             }
             else {
-                $('#xslPolicyRule_occurrence').append('<option value="' + node.data.occurrence + '" selected>' + node.data.occurrence + '</option>');
+                addSelectedOption('#xslPolicyRule_occurrence', node.data.occurrence);
             }
             $('#xslPolicyRule_field option').remove();
-            $('#xslPolicyRule_field').append('<option value="' + node.data.field + '" selected>' + node.data.field + '</option>');
+            addSelectedOption('#xslPolicyRule_field', node.data.field);
             $('#xslPolicyRule_value option').remove();
             if (null != node.data.value) {
-                $('#xslPolicyRule_value').append('<option value="' + node.data.value + '" selected>' + node.data.value + '</option>');
+                addSelectedOption('#xslPolicyRule_value', node.data.value);
             }
             if ('' != node.data.level && $('#xslPolicyRule_level option[value="' + node.data.level + '"]').length) {
                 $('#xslPolicyRule_level option[value="' + node.data.level + '"]').prop('selected', true);
@@ -76,10 +80,10 @@ var policyTreeRulesMI = (function() {
                     $('#xslPolicyRule_sourceOccurrence option[value="' + node.data.source.occurrence + '"]').prop('selected', true);
                 }
                 else {
-                    $('#xslPolicyRule_sourceOccurrence').append('<option value="' + node.data.source.occurrence + '" selected>' + node.data.source.occurrence + '</option>');
+                    addSelectedOption('#xslPolicyRule_sourceOccurrence', node.data.source.occurrence);
                 }
                 $('#xslPolicyRule_sourceField option').remove();
-                $('#xslPolicyRule_sourceField').append('<option value="' + node.data.source.field + '" selected>' + node.data.source.field + '</option>');
+                addSelectedOption('#xslPolicyRule_sourceField', node.data.source.field);
                 $('#xslPolicyRule_sourceTrackType option[value="' + node.data.source.tracktype + '"]').prop('selected', true);
                 $('#xslPolicyRule_sourceTrackType').trigger('change');
                 $('#xslPolicyRule_sourceOccurrence').parent().removeClass('hidden');
@@ -188,11 +192,11 @@ var policyTreeRulesMI = (function() {
         field.find('option').remove();
         field.append('<option value="">Choose a field</option>');
         $.each(fields, function(k, v) {
-            field.append('<option value="' + v + '">' + v + '</option>');
+            field.append($('<option>', {value: v, text: v}));
         });
 
         if (value) {
-            field.find('option[value="' + value + '"]').prop('selected', true);
+            field.val(value);
         }
     }
 
@@ -205,7 +209,7 @@ var policyTreeRulesMI = (function() {
         field.append('<option value="">Choose a field</option>');
 
         if (value) {
-            field.append('<option value="' + value + '" selected>' + value + '</option>');
+            addSelectedOption(field, value);
         }
     }
 
@@ -220,11 +224,11 @@ var policyTreeRulesMI = (function() {
     var valuesListOk = function(values, value) {
         $('#xslPolicyRule_value option').remove();
         $.each(values, function(k, v) {
-            $('#xslPolicyRule_value').append('<option value="' + v + '">' + v + '</option>');
+            $('#xslPolicyRule_value').append($('<option>', {value: v, text: v}));
         });
 
         if (value) {
-            $('#xslPolicyRule_value option[value="' + value + '"]').prop('selected', true);
+            $('#xslPolicyRule_value').val(value);
         }
         else {
             $('#xslPolicyRule_value').prepend('<option value="" selected></option>');
@@ -234,7 +238,7 @@ var policyTreeRulesMI = (function() {
     var valuesListError = function(value) {
         $('#xslPolicyRule_value option').remove();
         if (value) {
-            $('#xslPolicyRule_value').append('<option value="' + value + '" selected>' + value + '</option>');
+            addSelectedOption('#xslPolicyRule_value', value);
         }
     }
 

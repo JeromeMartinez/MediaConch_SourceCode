@@ -111,6 +111,7 @@ var mediaInfoCell = (function() {
                         return true;
                     }
                 },
+                force_text: true,
                 multiple: false,
                 dblclick_toggle: false,
                 data : function (obj, callback) {
@@ -133,7 +134,7 @@ var mediaInfoCell = (function() {
             grid: {
                 columns:[
                     {header: 'Key', tree: true},
-                    {header: 'Value', value: 'dataValue'},
+                    {header: 'Value', value: 'dataValue', format: textUtils.sanitizeHtml},
                 ],
                 resizable: true,
             },
@@ -167,7 +168,7 @@ var mediaInfoCell = (function() {
             $('.policyList .userPolicy').each(function() {
                 if ($(this).hasClass('hidden'))
                     $(this).removeClass('hidden');
-                $(this).append('<option value="' + createPolicy.policyId + '">' + createPolicy.policyName + '</option>');
+                $(this).append('<option value="' + createPolicy.policyId + '">' + textUtils.sanitizeHtml(createPolicy.policyName) + '</option>');
             });
         }
         else {

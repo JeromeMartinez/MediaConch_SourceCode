@@ -19,8 +19,9 @@ var textUtils = (function() {
         return (str + '').replace(/([^>\r\n]?)(\r\n|\n\r|\r|\n)/g, '$1'+ breakTag +'$2');
     }
 
+    // HTML of the start of a string
     var truncate = function(str, length) {
-        return str.length > length ? str.substring(0, length) + '&hellip;' : str
+        return str.length > length ? sanitizeHtml(str.substring(0, length)) + '&hellip;' : sanitizeHtml(str);
     }
 
     return {

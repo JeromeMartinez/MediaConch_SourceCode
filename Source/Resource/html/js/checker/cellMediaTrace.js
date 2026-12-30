@@ -73,6 +73,7 @@ var mediaTraceCell = (function() {
                         return true;
                     }
                 },
+                force_text: true,
                 multiple: false,
                 dblclick_toggle: false,
                 data : function (obj, callback) {
@@ -96,7 +97,7 @@ var mediaTraceCell = (function() {
                 columns: [
                     {header: 'Offset', value: 'offset'},
                     {header: 'Key', tree: true},
-                    {header: 'Value', value: 'dataValue'},
+                    {header: 'Value', value: 'dataValue', format: textUtils.sanitizeHtml},
                 ],
                 resizable: true,
             },

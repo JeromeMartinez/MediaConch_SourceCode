@@ -26,7 +26,7 @@ function addUserDisplay(name) {
 <div class="panel panel-default" id="display_' + name_id + '"> \
 <div class="panel-heading" role="tab" id="heading' + name_id + ' + "> \
 <h4 class="panel-title" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapse' + name_id + '" aria-expanded="true" aria-controls="collapse' + name_id + '"> \
-' + name + ' \
+' + textUtils.sanitizeHtml(name) + ' \
 </h4> \
 </div> \
 <div id="collapse' + name_id + '" class="panel-collapse collapse" role="tabpanel" aria-labelledby="heading' + name_id +'"> \
@@ -56,7 +56,7 @@ function addSystemDisplay(name) {
 <div class="panel panel-default"> \
 <div class="panel-heading" role="tab" id="heading' + name_id + ' + "> \
 <h4 class="panel-title" role="button" data-toggle="collapse" data-parent="#accordionSystem" href="#collapse' + name_id + '" aria-expanded="true" aria-controls="collapse' + name_id + '"> \
-' + name + ' \
+' + textUtils.sanitizeHtml(name) + ' \
 </h4> \
 </div> \
 <div id="collapse' + name_id + '" class="panel-collapse collapse" role="tabpanel" aria-labelledby="heading' + name_id +'"> \

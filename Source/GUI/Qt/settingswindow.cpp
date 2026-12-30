@@ -135,7 +135,7 @@ void SettingsWindow::create_policy_options(QString& policies)
             if ((int)p.policies->at(i)->id == selected_policy)
                 system_policy += QString("selected=\"selected\" ");
             system_policy += QString("value=\"%1\">%2</option>")
-                .arg(p.policies->at(i)->id).arg(QString().fromUtf8(p.policies->at(i)->name.c_str(), p.policies->at(i)->name.length()));
+                .arg(p.policies->at(i)->id).arg(QString().fromUtf8(p.policies->at(i)->name.c_str(), p.policies->at(i)->name.length()).toHtmlEscaped());
         }
         else
         {
@@ -143,7 +143,7 @@ void SettingsWindow::create_policy_options(QString& policies)
             if ((int)p.policies->at(i)->id == selected_policy)
                 user_policy += QString("selected=\"selected\" ");
             user_policy += QString("value=\"%1\">%2</option>")
-                .arg(p.policies->at(i)->id).arg(QString().fromUtf8(p.policies->at(i)->name.c_str(), p.policies->at(i)->name.length()));
+                .arg(p.policies->at(i)->id).arg(QString().fromUtf8(p.policies->at(i)->name.c_str(), p.policies->at(i)->name.length()).toHtmlEscaped());
         }
     }
 
@@ -193,7 +193,7 @@ void SettingsWindow::create_displays_options(QString& displays)
             if ((int)i == selected_display)
                 system_display += QString("selected=\"selected\" ");
             system_display += QString("value=\"%1\">%2</option>")
-                .arg((int)i).arg(file.baseName());
+                .arg((int)i).arg(file.baseName().toHtmlEscaped());
         }
         else
         {
@@ -201,7 +201,7 @@ void SettingsWindow::create_displays_options(QString& displays)
             if ((int)i == selected_display)
                 user_display += QString("selected=\"selected\" ");
             user_display += QString("value=\"%1\">%2</option>")
-                .arg((int)i).arg(file.baseName());
+                .arg((int)i).arg(file.baseName().toHtmlEscaped());
         }
     }
 

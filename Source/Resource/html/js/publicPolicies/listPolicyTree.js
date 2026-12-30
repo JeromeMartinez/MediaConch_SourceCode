@@ -23,6 +23,7 @@ var policyTree = (function() {
                         return true;
                     }
                 },
+                force_text: true,
                 multiple: false,
                 dblclick_toggle: true,
                 data: {
@@ -101,6 +102,10 @@ var policyTree = (function() {
         return data;
     };
 
+    var policyHoverLine = function(name, value) {
+        return '<li>' + name + ': ' + textUtils.sanitizeHtml(value) + '</li>';
+    };
+
     var policyHoverContent = function(node) {
         var data = '';
         if ('u' == node.type) {
@@ -118,46 +123,46 @@ var policyTree = (function() {
             }
 
             if (undefined != node.data.tracktype) {
-                data += '<li>TrackType: ' + node.data.tracktype + '</li>';
+                data += policyHoverLine('TrackType', node.data.tracktype);
             }
 
             if (undefined != node.data.field) {
-                data += '<li>Field: ' + node.data.field + '</li>';
+                data += policyHoverLine('Field', node.data.field);
             }
 
             if (undefined != node.data.level) {
-                data += '<li>Level: ' + node.data.level + '</li>';
+                data += policyHoverLine('Level', node.data.level);
             }
 
             if (undefined == node.data.occurrence || '' == node.data.occurrence || '*' == node.data.occurrence) {
                 data += '<li>Occurrence: *</li>';
             }
             else {
-                data += '<li>Occurrence: ' + node.data.occurrence + '</li>';
+                data += policyHoverLine('Occurrence', node.data.occurrence);
             }
 
             if (undefined != node.data.ope) {
-                data += '<li>Operator: ' + node.data.ope + '</li>';
+                data += policyHoverLine('Operator', node.data.ope);
             }
 
             if (undefined != node.data.source) {
                 if (undefined != node.data.source.tracktype) {
-                    data += '<li>Source TrackType: ' + node.data.source.tracktype + '</li>';
+                    data += policyHoverLine('Source TrackType', node.data.source.tracktype);
                 }
 
                 if (undefined != node.data.source.field) {
-                    data += '<li>Source Field: ' + node.data.source.field + '</li>';
+                    data += policyHoverLine('Source Field', node.data.source.field);
                 }
 
                 if (undefined == node.data.source.occurrence || '' == node.data.source.occurrence || '*' == node.data.source.occurrence) {
                     data += '<li>Source Occurrence: *</li>';
                 }
                 else {
-                    data += '<li>Source Occurrence: ' + node.data.source.occurrence + '</li>';
+                    data += policyHoverLine('Source Occurrence', node.data.source.occurrence);
                 }
             }
             else if (undefined != node.data.value) {
-                data += '<li>Value: ' + node.data.value + '</li>';
+                data += policyHoverLine('Value', node.data.value);
             }
             data += '</ul>';
         }
