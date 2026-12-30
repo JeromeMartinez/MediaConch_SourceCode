@@ -140,6 +140,7 @@ int SQLLiteUi::init_ui()
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_add_file(const FileRegistered* file)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     std::stringstream create;
 
     reports.clear();
@@ -217,6 +218,7 @@ int SQLLiteUi::ui_add_file(const FileRegistered* file)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_add_files(const std::vector<FileRegistered*>& files)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     std::vector<FileRegistered*> create_files, update_files;
     int ret = 0;
 
@@ -332,6 +334,7 @@ int SQLLiteUi::ui_create_files(const std::vector<FileRegistered*>& files)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_update_file(const FileRegistered* file)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     std::stringstream create;
 
     reports.clear();
@@ -422,6 +425,7 @@ int SQLLiteUi::ui_update_file(const FileRegistered* file)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_update_files(const std::vector<FileRegistered*>& files)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     std::stringstream create;
 
     reports.clear();
@@ -529,6 +533,7 @@ int SQLLiteUi::ui_update_files(const std::vector<FileRegistered*>& files)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_get_file(FileRegistered* file)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     std::stringstream create;
 
     std::string p("POLICY");
@@ -636,6 +641,7 @@ bool SQLLiteUi::ui_file_exists(FileRegistered* file)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_remove_file(const FileRegistered* file)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     std::stringstream create;
 
     reports.clear();
@@ -662,6 +668,7 @@ int SQLLiteUi::ui_remove_file(const FileRegistered* file)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_remove_files(const std::vector<FileRegistered*>& files)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     std::stringstream create;
 
     reports.clear();
@@ -698,6 +705,7 @@ int SQLLiteUi::ui_remove_files(const std::vector<FileRegistered*>& files)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_remove_all_files()
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     std::stringstream create;
 
     reports.clear();
@@ -715,6 +723,7 @@ int SQLLiteUi::ui_remove_all_files()
 //---------------------------------------------------------------------------
 void SQLLiteUi::ui_get_elements(std::vector<FileRegistered*>& vec)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     std::stringstream create;
     std::string name("FILENAME");
     std::string path("FILEPATH");
@@ -787,6 +796,7 @@ void SQLLiteUi::ui_get_elements(std::vector<FileRegistered*>& vec)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_reset_file_for_reload(FileRegistered* file)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     std::stringstream create;
 
     reports.clear();
@@ -981,6 +991,7 @@ int SQLLiteUi::ui_settings_check_user_id(int user_id)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_default_policy(const std::string& policy, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1038,6 +1049,7 @@ int SQLLiteUi::ui_settings_get_default_policy(std::string& policy, int user_id)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_default_display(const std::string& display, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1096,6 +1108,7 @@ int SQLLiteUi::ui_settings_get_default_display(std::string& display, int user_id
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_default_verbosity(int verbosity, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1153,6 +1166,7 @@ int SQLLiteUi::ui_settings_get_default_verbosity(int& verbosity, int user_id)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_default_parsespeed(const std::string& parsespeed, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1211,6 +1225,7 @@ int SQLLiteUi::ui_settings_get_default_parsespeed(std::string& parsespeed, int u
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_last_policy(const std::string& policy, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1268,6 +1283,7 @@ int SQLLiteUi::ui_settings_get_last_policy(std::string& policy, int user_id)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_last_display(const std::string& display, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1326,6 +1342,7 @@ int SQLLiteUi::ui_settings_get_last_display(std::string& display, int user_id)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_last_verbosity(int verbosity, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1383,6 +1400,7 @@ int SQLLiteUi::ui_settings_get_last_verbosity(int& verbosity, int user_id)
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_last_parsespeed(const std::string& parsespeed, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1441,6 +1459,7 @@ int SQLLiteUi::ui_settings_get_last_parsespeed(std::string& parsespeed, int user
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_default_load_files_path(const std::string& load_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1498,6 +1517,7 @@ int SQLLiteUi::ui_settings_get_default_load_files_path(std::string& load_path, i
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_last_load_files_path(const std::string& load_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1555,6 +1575,7 @@ int SQLLiteUi::ui_settings_get_last_load_files_path(std::string& load_path, int 
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_default_load_policy_path(const std::string& load_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1612,6 +1633,7 @@ int SQLLiteUi::ui_settings_get_default_load_policy_path(std::string& load_path, 
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_last_load_policy_path(const std::string& load_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1669,6 +1691,7 @@ int SQLLiteUi::ui_settings_get_last_load_policy_path(std::string& load_path, int
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_default_load_display_path(const std::string& load_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1726,6 +1749,7 @@ int SQLLiteUi::ui_settings_get_default_load_display_path(std::string& load_path,
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_last_load_display_path(const std::string& load_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1783,6 +1807,7 @@ int SQLLiteUi::ui_settings_get_last_load_display_path(std::string& load_path, in
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_default_save_report_path(const std::string& save_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1840,6 +1865,7 @@ int SQLLiteUi::ui_settings_get_default_save_report_path(std::string& save_path, 
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_last_save_report_path(const std::string& save_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1897,6 +1923,7 @@ int SQLLiteUi::ui_settings_get_last_save_report_path(std::string& save_path, int
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_default_save_policy_path(const std::string& save_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -1954,6 +1981,7 @@ int SQLLiteUi::ui_settings_get_default_save_policy_path(std::string& save_path, 
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_last_save_policy_path(const std::string& save_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -2011,6 +2039,7 @@ int SQLLiteUi::ui_settings_get_last_save_policy_path(std::string& save_path, int
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_default_save_display_path(const std::string& save_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -2068,6 +2097,7 @@ int SQLLiteUi::ui_settings_get_default_save_display_path(std::string& save_path,
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_last_save_display_path(const std::string& save_path, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -2125,6 +2155,7 @@ int SQLLiteUi::ui_settings_get_last_save_display_path(std::string& save_path, in
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_displaycaptions_option(const std::string& option, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
@@ -2182,6 +2213,7 @@ int SQLLiteUi::ui_settings_get_displaycaptions_option(std::string& option, int u
 //---------------------------------------------------------------------------
 int SQLLiteUi::ui_settings_save_mco_token(const std::string& token, int user_id)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex);
     if (ui_settings_check_user_id(user_id))
         return -1;
 
