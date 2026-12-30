@@ -1018,20 +1018,32 @@ int XsltPolicy::delete_policy_rule(int rule_id, std::string& err)
 }
 
 // HELPER
+static void replace_all(std::string& text, const std::string& from, const std::string& to)
+{
+    std::string result;
+    size_t begin = 0;
+    size_t pos;
+    while ((pos = text.find(from, begin)) != std::string::npos)
+    {
+        result.append(text, begin, pos - begin);
+        result += to;
+        begin = pos + from.size();
+    }
+    result.append(text, begin, std::string::npos);
+    text.swap(result);
+}
+
+//---------------------------------------------------------------------------
 void XsltPolicy::replace_xlmns_in_policy(std::string& xslt)
 {
     //replace xmlns:xsl=\"my:namespace\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"
-    size_t pos;
-    while ((pos = xslt.find("xmlns:xsl=\"my:namespace\"")) != std::string::npos)
-        xslt.replace(pos, 24, "xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"");
+    replace_all(xslt, "xmlns:xsl=\"my:namespace\"", "xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"");
 }
 
 void XsltPolicy::replace_aliasxsl_in_policy(std::string& xslt)
 {
     //replace aliasxsl by xsl
-    size_t pos;
-    while ((pos = xslt.find("aliasxsl")) != std::string::npos)
-        xslt.replace(pos, 8, "xsl");
+    replace_all(xslt, "aliasxsl", "xsl");
 }
 
 }
