@@ -6,6 +6,7 @@
 
 #include "DatabasePage.h"
 #include "NativeCommon.h"
+#include "Theme.h"
 #include "GUI/Qt/mainwindow.h"
 
 #include <QAction>
@@ -55,8 +56,10 @@ DatabasePage::DatabasePage(MainWindow* m) : QWidget(m), mainwindow(m)
     connect(table, &QTableView::doubleClicked, this, &DatabasePage::add_to_checker);
 
     add_button = new QPushButton(tr("&Add to checker"));
+    set_primary(add_button, GLYPH_PLUS);
     connect(add_button, &QPushButton::clicked, this, &DatabasePage::add_to_checker);
     remove_button = new QPushButton(tr("&Delete results"));
+    remove_button->setIcon(theme_icon(GLYPH_TRASH));
     connect(remove_button, &QPushButton::clicked, this, &DatabasePage::remove_files);
     remove_all_button = new QPushButton(tr("Delete a&ll results..."));
     connect(remove_all_button, &QPushButton::clicked, this, &DatabasePage::remove_all);
@@ -80,10 +83,15 @@ DatabasePage::DatabasePage(MainWindow* m) : QWidget(m), mainwindow(m)
     bar->addWidget(summary, 1);
     bar->addWidget(filter_field, 1);
 
-    QVBoxLayout* layout = new QVBoxLayout(this);
+    QWidget* card = new QWidget;
+    QVBoxLayout* layout = new QVBoxLayout(card);
+    layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(help);
     layout->addLayout(bar);
     layout->addWidget(table, 1);
+    set_card(card);
+    QVBoxLayout* page_layout = new QVBoxLayout(this);
+    page_layout->addWidget(card);
     update_actions();
 }
 

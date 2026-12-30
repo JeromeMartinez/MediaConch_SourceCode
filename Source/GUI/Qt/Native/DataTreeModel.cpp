@@ -6,6 +6,7 @@
 
 #include "DataTreeModel.h"
 #include "NativeCommon.h"
+#include "Theme.h"
 
 #include <QAction>
 #include <QApplication>
@@ -142,6 +143,8 @@ QVariant DataTreeModel::data(const QModelIndex& index, int role) const
         return "<qt>" + node.text[index.column()].toHtmlEscaped() + "</qt>";
     if (role == Qt::DecorationRole && index.column() == 1 && node.state != STATE_NONE)
         return state_icon(node.state);
+    if (role == Qt::BackgroundRole && index.column() == 1 && state_background(node.state).isValid())
+        return QBrush(state_background(node.state));
     return QVariant();
 }
 

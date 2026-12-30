@@ -170,6 +170,7 @@ equals(WEB_MACHINE, none) {
     message("GUI         : native widgets (no web engine)")
     QT += network
     SOURCES += ../../Source/GUI/Qt/Native/NativeCommon.cpp \
+               ../../Source/GUI/Qt/Native/Theme.cpp \
                ../../Source/GUI/Qt/Native/DataTreeModel.cpp \
                ../../Source/GUI/Qt/Native/ReportView.cpp \
                ../../Source/GUI/Qt/Native/FilesModel.cpp \
@@ -183,6 +184,7 @@ equals(WEB_MACHINE, none) {
                ../../Source/GUI/Qt/Native/SettingsPage.cpp \
                ../../Source/GUI/Qt/Native/NativeUi.cpp
     HEADERS += ../../Source/GUI/Qt/Native/NativeCommon.h \
+               ../../Source/GUI/Qt/Native/Theme.h \
                ../../Source/GUI/Qt/Native/DataTreeModel.h \
                ../../Source/GUI/Qt/Native/ReportView.h \
                ../../Source/GUI/Qt/Native/FilesModel.h \

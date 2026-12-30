@@ -18,7 +18,9 @@
 #include <QWidget>
 
 class QAction;
+class QLabel;
 class QStackedWidget;
+class QToolBar;
 
 namespace MediaConch {
 
@@ -53,10 +55,13 @@ protected:
     void            dropEvent(QDropEvent* event) override;
 
 private:
+    QWidget*        create_header(QToolBar* bar);
+
     MainWindow*     mainwindow;
     QList<QAction*> views;
     int             current_view;
     QStackedWidget* pages;
+    QLabel*         page_title;                     // NULL without the MediaConch theme
     OnlineClient*   online;
     CheckerPage*    checker;
     PoliciesPage*   policies;

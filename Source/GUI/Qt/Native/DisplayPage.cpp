@@ -6,6 +6,7 @@
 
 #include "DisplayPage.h"
 #include "NativeCommon.h"
+#include "Theme.h"
 #include "GUI/Qt/mainwindow.h"
 #include "Common/Core.h"
 
@@ -39,10 +40,13 @@ DisplayPage::DisplayPage(MainWindow* m) : QWidget(m), mainwindow(m)
     connect(list, &QTreeWidget::itemSelectionChanged, this, &DisplayPage::update_actions);
 
     QPushButton* import_button = new QPushButton(tr("&Import..."));
+    set_primary(import_button, GLYPH_IMPORT);
     connect(import_button, &QPushButton::clicked, this, &DisplayPage::choose_import);
     export_button = new QPushButton(tr("&Export..."));
+    export_button->setIcon(theme_icon(GLYPH_EXPORT));
     connect(export_button, &QPushButton::clicked, this, &DisplayPage::export_display);
     remove_button = new QPushButton(tr("&Delete"));
+    remove_button->setIcon(theme_icon(GLYPH_TRASH));
     connect(remove_button, &QPushButton::clicked, this, &DisplayPage::remove_display);
     QAction* remove_action = new QAction(this);
     remove_action->setShortcut(QKeySequence::Delete);
@@ -55,10 +59,15 @@ DisplayPage::DisplayPage(MainWindow* m) : QWidget(m), mainwindow(m)
     buttons->addWidget(remove_button);
     buttons->addStretch(1);
 
-    QVBoxLayout* layout = new QVBoxLayout(this);
+    QWidget* card = new QWidget;
+    QVBoxLayout* layout = new QVBoxLayout(card);
+    layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(help);
     layout->addLayout(buttons);
     layout->addWidget(list, 1);
+    set_card(card);
+    QVBoxLayout* page_layout = new QVBoxLayout(this);
+    page_layout->addWidget(card);
     reload();
 }
 

@@ -133,9 +133,11 @@ QIcon state_icon(int state)
         return QIcon();
     if (icons[state].isNull())
     {
-        icons[state].addPixmap(state_pixmap(state, 16));
-        icons[state].addPixmap(state_pixmap(state, 32));
-        icons[state].addPixmap(state_pixmap(state, 48));
+        for (int size = 16; size <= 48; size += 16)
+        {
+            icons[state].addPixmap(state_pixmap(state, size));
+            icons[state].addPixmap(state_pixmap(state, size), QIcon::Selected); // Else colors are modified by the style
+        }
     }
     return icons[state];
 }

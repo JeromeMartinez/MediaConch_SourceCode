@@ -12,11 +12,15 @@
 #include "PoliciesPage.h"
 #include "PublicPoliciesPage.h"
 #include "SettingsPage.h"
+#include "Theme.h"
 #include "GUI/Qt/mainwindow.h"
 
 #include <QAction>
 #include <QDragEnterEvent>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QMimeData>
+#include <QPixmap>
 #include <QStackedWidget>
 #include <QToolBar>
 #include <QUrl>
@@ -26,7 +30,7 @@ namespace MediaConch {
 
 //---------------------------------------------------------------------------
 NativeUi::NativeUi(MainWindow* m, const QList<QAction*>& v)
-    : QWidget(m), mainwindow(m), views(v), current_view(MainWindow::RUN_CHECKER_VIEW)
+    : QWidget(m), mainwindow(m), views(v), current_view(MainWindow::RUN_CHECKER_VIEW), page_title(NULL)
 {
     setAcceptDrops(true);
 
@@ -65,8 +69,49 @@ NativeUi::NativeUi(MainWindow* m, const QList<QAction*>& v)
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
-    layout->addWidget(bar);
+    if (has_theme())
+    {
+        layout->addWidget(create_header(bar));
+        page_title = new QLabel;
+        page_title->setContentsMargins(12, 10, 12, 0);
+        QFont font = page_title->font();
+        font.setPointSizeF(font.pointSizeF() * 1.7);
+        page_title->setFont(font);
+        layout->addWidget(page_title);
+    }
+    else
+        layout->addWidget(bar);
     layout->addWidget(pages, 1);
+}
+
+//---------------------------------------------------------------------------
+QWidget* NativeUi::create_header(QToolBar* bar)
+{
+    QWidget* header = new QWidget;
+    header->setObjectName("header");
+    header->setAttribute(Qt::WA_StyledBackground);
+
+    QPixmap logo(":/native/logo.png");
+    logo = logo.copy(0, logo.height() / 5, logo.width(), logo.height() * 5 / 8); // Without the empty borders
+    logo = logo.scaledToHeight((int)(36 * devicePixelRatioF()), Qt::SmoothTransformation);
+    logo.setDevicePixelRatio(devicePixelRatioF());
+    QLabel* image = new QLabel;
+    image->setPixmap(logo);
+    QLabel* name = new QLabel("MediaConch");
+    QFont font = name->font();
+    font.setBold(true);
+    font.setPointSizeF(font.pointSizeF() * 1.6);
+    name->setFont(font);
+
+    QHBoxLayout* layout = new QHBoxLayout(header);
+    layout->setContentsMargins(16, 0, 0, 0);
+    layout->setSpacing(10);
+    layout->addWidget(image);
+    layout->addWidget(name);
+    layout->addStretch(1);
+    bar->layout()->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(bar);
+    return header;
 }
 
 //---------------------------------------------------------------------------
@@ -92,6 +137,12 @@ void NativeUi::show_view(int view)
         default: break;
     }
     pages->setCurrentIndex(view);
+
+    if (page_title)
+    {
+        const QString titles[] = {tr("Check files"), tr("Policy editor"), tr("Displays"), tr("Database"), tr("Settings"), tr("Public policies")};
+        page_title->setText(titles[view]);
+    }
 }
 
 //---------------------------------------------------------------------------

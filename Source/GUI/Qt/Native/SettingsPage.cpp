@@ -7,6 +7,7 @@
 #include "SettingsPage.h"
 #include "NativeCommon.h"
 #include "OnlineClient.h"
+#include "Theme.h"
 #include "GUI/Qt/mainwindow.h"
 
 #include <QComboBox>
@@ -103,6 +104,20 @@ SettingsPage::SettingsPage(MainWindow* m, OnlineClient* o) : QWidget(m), mainwin
         folders_layout->addRow(tr(path_settings[i].label), path_combos[i]);
     }
 
+    // Appearance
+    QGroupBox* appearance = new QGroupBox(tr("Appearance"));
+    theme_combo = new QComboBox;
+    theme_combo->addItem("MediaConch", false);
+    theme_combo->addItem(tr("Style of the system"), true);
+    select_data(theme_combo, use_system_theme());
+    connect(theme_combo, activated, this, [this]()
+    {
+        set_use_system_theme(theme_combo->currentData().toBool());
+        mainwindow->set_msg_to_status_bar(tr("The new appearance is used at the next start of MediaConch"));
+    });
+    QFormLayout* appearance_layout = new QFormLayout(appearance);
+    appearance_layout->addRow(tr("S&tyle:"), theme_combo);
+
     // MediaConchOnline
     QGroupBox* account = new QGroupBox("MediaConchOnline");
     login_label = new QLabel;
@@ -121,10 +136,12 @@ SettingsPage::SettingsPage(MainWindow* m, OnlineClient* o) : QWidget(m), mainwin
     account_layout->addStretch(1);
 
     QWidget* content = new QWidget;
+    content->setObjectName("scrolled");
     content->setMaximumWidth(fontMetrics().averageCharWidth() * 130);
     QVBoxLayout* content_layout = new QVBoxLayout(content);
     content_layout->addWidget(checker);
     content_layout->addWidget(folders);
+    content_layout->addWidget(appearance);
     content_layout->addWidget(account);
     content_layout->addWidget(new QLabel(tr("Changes are saved immediately.")));
     content_layout->addStretch(1);

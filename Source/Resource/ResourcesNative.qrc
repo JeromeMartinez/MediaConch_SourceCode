@@ -2,6 +2,13 @@
     <qresource prefix="/icon">
         <file alias="icon.png">Image/MediaConch.png</file>
     </qresource>
+    <qresource prefix="/native">
+        <file alias="logo.png">Image/MediaConchBig.png</file>
+        <file alias="arrow.png">Image/ArrowDown.png</file>
+        <file alias="arrow@2x.png">Image/ArrowDown@2x.png</file>
+        <file alias="style.qss">native.qss</file>
+        <file alias="glyphicons.ttf">html/fonts/glyphicons-halflings-regular.ttf</file>
+    </qresource>
     <qresource prefix="/displays">
         <file alias="MediaConchHtml.xsl">displays/MediaConchHtml.xsl</file>
         <file alias="MediaConchXml.xsl">displays/MediaConchXml.xsl</file>

@@ -1,0 +1,53 @@
+/* Look of the GUI built without web engine, "@" names are colors defined in Theme.cpp */
+
+/* Header, same as the one of the web pages */
+#header { background: @card; border-top: 6px solid @accent; border-bottom: 2px solid @accent; }
+#header QToolBar { background: transparent; border: none; spacing: 0; padding: 0; }
+#header QToolBar QToolButton { background: transparent; border: none; border-left: 1px solid @line; border-radius: 0; padding: 17px 16px; }
+#header QToolBar QToolButton:hover { background: @button_hover; }
+#header QToolBar QToolButton:focus { background: @button_hover; }
+#header QToolBar QToolButton:checked { background: @accent; color: @card; }
+
+*[card="true"] { background: @card; border: 1px solid @line; border-radius: 4px; }
+QScrollArea, QScrollArea > QWidget#qt_scrollarea_viewport, QWidget#scrolled { background: transparent; }
+
+/* Buttons */
+QPushButton, QToolButton { background: @button; border: 1px solid @border; border-radius: 4px; padding: 5px 9px; }
+QPushButton:hover, QToolButton:hover { background: @button_hover; }
+QPushButton:pressed, QToolButton:pressed { background: @line; }
+QPushButton:focus, QToolButton:focus { border-color: @accent; }
+QPushButton:disabled, QToolButton:disabled { background: transparent; border-color: @line; }
+QPushButton:default, QPushButton[primary="true"] { background: @primary; border-color: @primary_border; color: @primary_text; }
+QPushButton:default:hover, QPushButton[primary="true"]:hover { background: @primary_hover; }
+QPushButton:default:focus, QPushButton[primary="true"]:focus { border-color: @accent; }
+QPushButton[primary="true"]:disabled { background: transparent; border-color: @line; color: @muted; }
+QToolButton::menu-indicator { subcontrol-position: right center; right: 4px; }
+QToolButton[popupMode="2"] { padding-right: 20px; }
+QLineEdit QToolButton { background: transparent; border: none; padding: 0; }
+
+/* Fields */
+QLineEdit, QComboBox, QPlainTextEdit, QTextEdit { background: @base; border: 1px solid @border; border-radius: 4px; }
+QLineEdit { padding: 4px 6px; }
+QComboBox { padding: 4px 6px; }
+QComboBox::drop-down { border: none; width: 22px; }
+QComboBox::down-arrow { image: url(:/native/arrow.png); width: 12px; height: 12px; }
+QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus, QTextEdit:focus { border-color: @accent; }
+QLineEdit:disabled, QComboBox:disabled { background: @window; border-color: @line; }
+QComboBox QLineEdit { border: none; padding: 0; }
+
+/* Lists */
+QLabel#drop { border: 2px dashed @border; border-radius: 4px; }
+QTableView, QTreeView { background: @card; border: 1px solid @line; border-radius: 0; }
+QTreeView::item { padding: 3px 0; }
+QHeaderView { background: @card; }
+QHeaderView::section { background: @card; border: none; border-bottom: 2px solid @border; padding: 6px 4px; font-weight: bold; }
+
+/* Tabs */
+QTabBar::tab { color: @accent; background: transparent; border: 1px solid transparent; border-bottom: 1px solid @line; border-top-left-radius: 4px; border-top-right-radius: 4px; padding: 7px 14px; }
+QTabBar::tab:hover { background: @button_hover; }
+QTabBar::tab:selected { color: @text; background: @card; border-color: @line; border-bottom-color: @card; }
+
+QGroupBox { background: @card; border: 1px solid @line; border-radius: 4px; margin-top: 24px; padding-top: 6px; }
+QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; padding: 2px 0; color: @accent; }
+QMenuBar { background: @window; }
+QToolTip { background: @card; color: @text; border: 1px solid @border; }

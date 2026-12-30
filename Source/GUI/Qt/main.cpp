@@ -5,6 +5,9 @@
  */
 
 #include "mainwindow.h"
+#if defined(WEB_MACHINE_NONE)
+#include "Native/Theme.h"
+#endif
 #include <QApplication>
 
 //#include <QtCore/QtPlugin>
@@ -36,6 +39,9 @@ int main(int argc, char *argv[])
 
     QApplication a(argc, argv);
     a.setApplicationName("MediaConch");
+#if defined(WEB_MACHINE_NONE)
+    MediaConch::apply_theme();
+#endif
     MediaConch::MainWindow w;
     w.show();
 #if defined(WEB_MACHINE_NONE)

@@ -8,6 +8,7 @@
 #include "FilesModel.h"
 #include "NativeCommon.h"
 #include "ReportView.h"
+#include "Theme.h"
 #include "GUI/Qt/mainwindow.h"
 #include "Common/FileRegistered.h"
 
@@ -141,14 +142,15 @@ QWidget* CheckerPage::create_options()
     add_field(options, tr("Parse &speed:"), parsespeed_combo);
 
     QPushButton* files = new QPushButton(tr("Add &files..."));
-    files->setIcon(style()->standardIcon(QStyle::SP_FileIcon));
+    files->setIcon(theme_icon(GLYPH_FILE, QStyle::SP_FileIcon));
     files->setDefault(true);
+    set_primary(files, GLYPH_FILE);
     connect(files, &QPushButton::clicked, this, &CheckerPage::choose_files);
     QPushButton* folder = new QPushButton(tr("Add f&older..."));
-    folder->setIcon(style()->standardIcon(QStyle::SP_DirIcon));
+    folder->setIcon(theme_icon(GLYPH_FOLDER, QStyle::SP_DirIcon));
     connect(folder, &QPushButton::clicked, this, &CheckerPage::choose_folder);
     QPushButton* url = new QPushButton(tr("Add &URL..."));
-    url->setIcon(style()->standardIcon(QStyle::SP_DriveNetIcon));
+    url->setIcon(theme_icon(GLYPH_GLOBE, QStyle::SP_DriveNetIcon));
     connect(url, &QPushButton::clicked, this, &CheckerPage::choose_url);
     if (!mainwindow->mil_has_curl_enabled())
     {
@@ -173,6 +175,7 @@ QWidget* CheckerPage::create_options()
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addLayout(options);
     layout->addLayout(buttons);
+    set_card(widget);
     return widget;
 }
 
@@ -232,12 +235,15 @@ QWidget* CheckerPage::create_list()
 
     QAction* const actions[] = {apply_policy_action, analyze_action, create_policy_action, close_action, close_all_action};
     QHBoxLayout* bar = new QHBoxLayout;
+    const Glyph glyphs[] = {GLYPH_OK, GLYPH_REPEAT, GLYPH_PLUS, GLYPH_REMOVE, GLYPH_REMOVE};
     table->setContextMenuPolicy(Qt::ActionsContextMenu);
     for (int i = 0; i < 5; ++i)
     {
         actions[i]->setShortcutContext(Qt::WidgetShortcut);
         table->addAction(actions[i]);
+        actions[i]->setIcon(theme_icon(glyphs[i]));
         QToolButton* button = new QToolButton;
+        button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
         button->setDefaultAction(actions[i]);
         button->setFocusPolicy(Qt::TabFocus);
         bar->addWidget(button);
@@ -255,6 +261,7 @@ QWidget* CheckerPage::create_list()
 
     QLabel* empty = new QLabel("<h3>" + tr("Drop files or folders here") + "</h3><p>"
                                + tr("or use the buttons above. Files are checked as soon as they are added.") + "</p>");
+    empty->setObjectName("drop");
     empty->setAlignment(Qt::AlignCenter);
     empty->setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
     list_stack = new QStackedWidget;
@@ -265,6 +272,7 @@ QWidget* CheckerPage::create_list()
     layout->setContentsMargins(0, 6, 0, 0);
     layout->addLayout(bar);
     layout->addWidget(list_stack, 1);
+    set_card(widget);
     return widget;
 }
 
@@ -292,9 +300,10 @@ QWidget* CheckerPage::create_details()
     output_combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     problems_check = new QCheckBox(tr("Problems only"));
     browser_button = new QPushButton(tr("Open in browser"));
+    browser_button->setIcon(theme_icon(GLYPH_NEW_WINDOW));
     browser_button->setToolTip(tr("Show the HTML report in your web browser"));
     save_button = new QPushButton(tr("Save report..."));
-    save_button->setIcon(style()->standardIcon(QStyle::SP_DialogSaveButton));
+    save_button->setIcon(theme_icon(GLYPH_SAVE, QStyle::SP_DialogSaveButton));
 
     std::string outputs, err;
     output_combo->addItem(tr("Tree"), QString());
@@ -330,7 +339,11 @@ QWidget* CheckerPage::create_details()
     connect(tabs, &QTabWidget::currentChanged, this, &CheckerPage::update_report);
     QComboBox* const combos[] = {report_policy_combo, report_display_combo, report_verbosity_combo, output_combo};
     for (int i = 0; i < 4; ++i)
+    {
+        combos[i]->hide(); // They are never all visible, else the minimum width of the window is too big at start
+        report_labels[i]->hide();
         connect(combos[i], static_cast<void (QComboBox::*)(int)>(&QComboBox::activated), this, &CheckerPage::update_report);
+    }
     connect(problems_check, &QCheckBox::toggled, this, &CheckerPage::update_report);
     connect(browser_button, &QPushButton::clicked, this, &CheckerPage::open_in_browser);
     connect(save_button, &QPushButton::clicked, this, &CheckerPage::save_current_report);
@@ -345,6 +358,7 @@ QWidget* CheckerPage::create_details()
     layout->setContentsMargins(0, 6, 0, 0);
     layout->addLayout(bar);
     layout->addWidget(tabs, 1);
+    set_card(widget);
     return widget;
 }
 

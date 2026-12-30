@@ -51,6 +51,7 @@ private:
     QComboBox*      parsespeed_combo;
     QComboBox*      captions_combo;
     QComboBox*      path_combos[PATHS];
+    QComboBox*      theme_combo;
     QLabel*         login_label;
     QPushButton*    login_button;
 };

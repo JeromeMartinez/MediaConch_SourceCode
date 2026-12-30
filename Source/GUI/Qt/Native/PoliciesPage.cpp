@@ -7,6 +7,7 @@
 #include "PoliciesPage.h"
 #include "OnlineClient.h"
 #include "PolicyForms.h"
+#include "Theme.h"
 #include "GUI/Qt/mainwindow.h"
 #include "Common/XsltPolicy.h"
 
@@ -84,6 +85,7 @@ QTreeWidgetItem* new_policy_item(const PolicyNode& node)
         item->setToolTip(0, "<qt>" + node.description.toHtmlEscaped() + "</qt>");
     set_item_key(item, PolicyKey(node.is_rule ? PolicyKey::RULE : PolicyKey::POLICY, node.id, node.parent_id,
                                  !node.is_system && node.editable));
+    item->setIcon(0, theme_icon(node.is_rule ? GLYPH_FILE : GLYPH_FOLDER));
     if (!node.is_rule)
     {
         QFont font = item->font(0);
@@ -235,9 +237,15 @@ PoliciesPage::PoliciesPage(MainWindow* m, OnlineClient* o)
     export_menu->addActions(QList<QAction*>() << export_action << publish_action << send_private_action);
     buttons[2]->setMenu(export_menu);
     buttons[3]->setDefaultAction(remove_action);
+    const Glyph glyphs[] = {GLYPH_PLUS, GLYPH_IMPORT, GLYPH_EXPORT, GLYPH_TRASH};
     QHBoxLayout* bar = new QHBoxLayout;
     for (int i = 0; i < 4; ++i)
     {
+        if (buttons[i]->defaultAction())
+            buttons[i]->defaultAction()->setIcon(theme_icon(glyphs[i]));
+        else
+            buttons[i]->setIcon(theme_icon(glyphs[i]));
+        buttons[i]->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
         buttons[i]->setPopupMode(QToolButton::InstantPopup);
         buttons[i]->setFocusPolicy(Qt::TabFocus);
         bar->addWidget(buttons[i]);
@@ -254,6 +262,7 @@ PoliciesPage::PoliciesPage(MainWindow* m, OnlineClient* o)
     left_layout->setContentsMargins(0, 0, 0, 0);
     left_layout->addLayout(bar);
     left_layout->addWidget(tree, 1);
+    set_card(left);
 
     // Forms
     QLabel* help = new QLabel(tr("Select a policy or a rule for seeing its content.\n\n"
@@ -265,6 +274,7 @@ PoliciesPage::PoliciesPage(MainWindow* m, OnlineClient* o)
     connect(policy_form, &PolicyForm::edited, this, &PoliciesPage::form_edited);
     connect(rule_form, &RuleForm::edited, this, &PoliciesPage::form_edited);
     forms = new QStackedWidget;
+    forms->setObjectName("scrolled");
     forms->addWidget(help);
     forms->addWidget(policy_form);
     forms->addWidget(rule_form);
@@ -284,7 +294,8 @@ PoliciesPage::PoliciesPage(MainWindow* m, OnlineClient* o)
     message->setWordWrap(true);
     message->setTextFormat(Qt::PlainText);
     save_button = new QPushButton(tr("&Save"));
-    save_button->setIcon(style()->standardIcon(QStyle::SP_DialogSaveButton));
+    save_button->setIcon(theme_icon(GLYPH_SAVE, QStyle::SP_DialogSaveButton));
+    set_primary(save_button, GLYPH_SAVE);
     connect(save_button, &QPushButton::clicked, this, &PoliciesPage::save_form);
     revert_button = new QPushButton(tr("&Revert"));
     connect(revert_button, &QPushButton::clicked, this, &PoliciesPage::revert_form);
@@ -305,6 +316,7 @@ PoliciesPage::PoliciesPage(MainWindow* m, OnlineClient* o)
     right_layout->addWidget(title);
     right_layout->addWidget(scroll, 1);
     right_layout->addLayout(form_buttons);
+    set_card(right);
 
     splitter = new QSplitter;
     splitter->addWidget(left);

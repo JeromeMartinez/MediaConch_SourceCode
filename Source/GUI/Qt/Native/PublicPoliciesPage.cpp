@@ -8,6 +8,7 @@
 #include "NativeCommon.h"
 #include "OnlineClient.h"
 #include "PoliciesPage.h"
+#include "Theme.h"
 #include "GUI/Qt/mainwindow.h"
 
 #include <QHBoxLayout>
@@ -43,7 +44,7 @@ PublicPoliciesPage::PublicPoliciesPage(MainWindow* m, OnlineClient* o)
     filter_field->setClearButtonEnabled(true);
     connect(filter_field, &QLineEdit::textChanged, this, &PublicPoliciesPage::filter_list);
     QPushButton* refresh = new QPushButton(tr("Refresh"));
-    refresh->setIcon(style()->standardIcon(QStyle::SP_BrowserReload));
+    refresh->setIcon(theme_icon(GLYPH_REFRESH, QStyle::SP_BrowserReload));
     connect(refresh, &QPushButton::clicked, this, &PublicPoliciesPage::reload);
     login_button = new QPushButton;
     connect(login_button, &QPushButton::clicked, this, [this]()
@@ -80,6 +81,7 @@ PublicPoliciesPage::PublicPoliciesPage(MainWindow* m, OnlineClient* o)
     left_layout->addLayout(bar);
     left_layout->addWidget(list, 1);
     left_layout->addWidget(status);
+    set_card(left);
 
     // Content
     title = new QLabel;
@@ -98,8 +100,10 @@ PublicPoliciesPage::PublicPoliciesPage(MainWindow* m, OnlineClient* o)
     content->setHeaderLabels(QStringList() << tr("Name") << tr("Content"));
     content->setColumnWidth(0, content->fontMetrics().averageCharWidth() * 45);
     import_button = new QPushButton(tr("&Add to my policies"));
+    set_primary(import_button, GLYPH_IMPORT);
     connect(import_button, &QPushButton::clicked, this, &PublicPoliciesPage::import_policy);
     save_button = new QPushButton(tr("&Save as a file..."));
+    save_button->setIcon(theme_icon(GLYPH_SAVE));
     connect(save_button, &QPushButton::clicked, this, &PublicPoliciesPage::save_policy);
     unpublish_button = new QPushButton(tr("&Unpublish"));
     connect(unpublish_button, &QPushButton::clicked, this, &PublicPoliciesPage::unpublish_policy);
@@ -116,6 +120,7 @@ PublicPoliciesPage::PublicPoliciesPage(MainWindow* m, OnlineClient* o)
     right_layout->addWidget(details);
     right_layout->addWidget(content, 1);
     right_layout->addLayout(buttons);
+    set_card(right);
 
     QSplitter* splitter = new QSplitter;
     splitter->setChildrenCollapsible(false);

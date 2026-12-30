@@ -6,7 +6,9 @@
 
 #include "FilesModel.h"
 #include "NativeCommon.h"
+#include "Theme.h"
 
+#include <QBrush>
 #include <QDir>
 #include <QHash>
 
@@ -82,6 +84,11 @@ QVariant FilesModel::data(const QModelIndex& index, int role) const
         int state = index.column() == COLUMN_IMPLEMENTATION ? f->implementation : f->policy_result;
         if (role == Qt::DecorationRole)
             return state_icon(state);
+        if (role == Qt::BackgroundRole)
+        {
+            const QColor color = state_background(state);
+            return color.isValid() ? QVariant(QBrush(color)) : QVariant();
+        }
         if (role == SORT_ROLE)
             return state;
         if (role == Qt::DisplayRole)
