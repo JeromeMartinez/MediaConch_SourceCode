@@ -1157,14 +1157,16 @@ int Reports::check_policies(int user, const std::vector<long>& files,
     unify_policy_options(user, options, err);
 
     std::vector<std::string> xml_policies;
-    std::vector<std::string> xslt_policies;
-    if (core->policies.policy_get_policies(user, policies_ids, policies_contents, options, xml_policies, xslt_policies, err) < 0)
+    if (core->policies.policy_get_policies(user, policies_ids, policies_contents, options, &xml_policies, NULL, err) < 0)
         return -1;
 
     std::stringstream Out;
     result->has_valid = true;
     if (check_policies_xmls(user, files, options, xml_policies, Out, result->valid, result->has_info, result->has_warning, err) < 0)
     {
+        std::vector<std::string> xslt_policies;
+        if (core->policies.policy_get_policies(user, policies_ids, policies_contents, options, NULL, &xslt_policies, err) < 0)
+            return -1;
         if (check_policies_xslts(user, files, options, xslt_policies, Out, result->valid, result->has_info, result->has_warning, err) < 0)
             return -1;
     }
