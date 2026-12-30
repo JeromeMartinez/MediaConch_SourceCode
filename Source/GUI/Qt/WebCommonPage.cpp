@@ -866,18 +866,19 @@ namespace MediaConch
         //{"valid":false,"info":false,"warn":false,"fileId":"fileId","error":null}
         std::string err;
         QString json = QString("{\"fileId\":\"%1\",").arg(file_id);
-        bool policy_valid = false;
         if (mainwindow->update_policy_of_file_in_list(file_id, policy_id, err) < 0)
         {
-            json += QString("\"valid\":false,\"info\":false,\"warn\":false,\"error\":\"%2\"}")
-                .arg(QString().fromUtf8(err.c_str(), err.size()));
+            QString err_str = QString().fromUtf8(err.c_str(), err.size());
+            string_to_json(err_str);
+            json += QString("\"valid\":false,\"info\":false,\"warn\":false,\"error\":\"%1\"}").arg(err_str);
+            return json;
         }
 
         FileRegistered* fr = mainwindow->get_file_registered_from_id(file_id);
         if (!fr)
         {
-            json += QString("\"valid\":false,\"info\":false,\"warn\":false,\"error\":\"%2\"}")
-                .arg(QString().fromUtf8("File has been removed."));
+            json += "\"valid\":false,\"info\":false,\"warn\":false,\"error\":\"File has been removed.\"}";
+            return json;
         }
 
         json += QString("\"valid\":%1,\"info\":%2,\"warn\":%3,\"error\":%4}")
