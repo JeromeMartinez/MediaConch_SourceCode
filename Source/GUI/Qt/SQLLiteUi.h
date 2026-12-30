@@ -19,6 +19,7 @@
 
 #include "DatabaseUi.h"
 #include "Common/SQLLite.h"
+#include <mutex>
 #include <sqlite3.h>
 //---------------------------------------------------------------------------
 
@@ -123,6 +124,7 @@ public:
 private:
     int           ui_version;
     static int    ui_current_version;
+    std::recursive_mutex mutex; // Used by the GUI and by the worker thread
 
     //HELPER
     void options_vec_to_string(const std::vector<std::string>& vec, std::string& str);
