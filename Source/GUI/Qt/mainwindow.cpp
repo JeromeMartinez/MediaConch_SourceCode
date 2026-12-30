@@ -195,6 +195,8 @@ MainWindow::~MainWindow()
         delete web_view;
         web_view = NULL;
     }
+
+    delete db;
 }
 
 //***************************************************************************

@@ -18,6 +18,7 @@
 #include <sstream>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 //---------------------------------------------------------------------------
 
 //---------------------------------------------------------------------------
@@ -46,6 +47,13 @@ SQLLite::~SQLLite()
 }
 
 //---------------------------------------------------------------------------
+static int is_wal_cb(void* is_wal, int count, char** values, char**)
+{
+    *(bool*)is_wal = count && values[0] && !strcmp(values[0], "wal");
+    return 0;
+}
+
+//---------------------------------------------------------------------------
 int SQLLite::init(const std::string& db_dirname, const std::string& db_filename)
 {
     std::string db_file(db_dirname + db_filename);
@@ -60,6 +68,13 @@ int SQLLite::init(const std::string& db_dirname, const std::string& db_filename)
         db = NULL;
         return -1;
     }
+
+    // With a write-ahead log, there is no need of waiting for the disk several times per request.
+    // The previous mode is kept if it is not supported (e.g. by the file system)
+    bool is_wal = false;
+    sqlite3_exec(db, "PRAGMA journal_mode=WAL;", is_wal_cb, &is_wal, NULL);
+    if (is_wal)
+        sqlite3_exec(db, "PRAGMA synchronous=NORMAL;", NULL, NULL, NULL);
     return 0;
 }
 
