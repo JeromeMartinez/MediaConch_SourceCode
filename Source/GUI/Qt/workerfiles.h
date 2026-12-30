@@ -64,6 +64,7 @@ private:
     void remove_registered_files_from_db(const std::vector<FileRegistered*>& files);
     void remove_all_registered_file_from_db();
 
+    void add_unfinished_file(const std::string& file);
     void update_unfinished_files();
     void update_add_files_registered();
     void update_delete_files_registered();

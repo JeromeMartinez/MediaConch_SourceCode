@@ -66,6 +66,14 @@ void WorkerFiles::run()
 //***************************************************************************
 
 //---------------------------------------------------------------------------
+// False if other parameters are requested for the file
+static bool is_same_request(const FileRegistered& a, const FileRegistered& b)
+{
+    return a.file_id == b.file_id && a.policy == b.policy && a.display == b.display && a.verbosity == b.verbosity
+        && a.create_policy == b.create_policy && a.options == b.options;
+}
+
+//---------------------------------------------------------------------------
 FileRegistered* WorkerFiles::get_file_registered_from_file(const std::string& file)
 {
     FileRegistered* fr = NULL;
@@ -201,18 +209,16 @@ int WorkerFiles::add_file_to_list(const std::string& file, const std::string& pa
             fr = new FileRegistered;
         if (!force)
             fr->analyzed = working_files[full_file]->analyzed;
+
+        // Keep the old index for the same file
+        fr->index = working_files[full_file]->index;
+        fr->file_id = working_files[full_file]->file_id;
     }
     else
         fr = new FileRegistered;
     working_files_mutex.unlock();
 
-    // Keep the old index for the same file
-    if (exists)
-    {
-        fr->index = working_files[full_file]->index;
-        fr->file_id = working_files[full_file]->file_id;
-    }
-    else
+    if (!exists)
         fr->index = file_index++;
 
     fr->filename = file;
@@ -226,6 +232,13 @@ int WorkerFiles::add_file_to_list(const std::string& file, const std::string& pa
         fr->options.push_back(options[i]);
     fr->mil_version=mainwindow->mil_version();
 
+    if (!force && exists)
+    {
+        to_update_files_mutex.lock();
+        to_update_files[full_file] = new FileRegistered(*fr);
+        to_update_files_mutex.unlock();
+    }
+
     working_files_mutex.lock();
 
     if (exists)
@@ -233,15 +246,9 @@ int WorkerFiles::add_file_to_list(const std::string& file, const std::string& pa
     working_files[full_file] = fr;
     working_files_mutex.unlock();
 
-    unfinished_files_mutex.lock();
-    unfinished_files.push_back(full_file);
-    unfinished_files_mutex.unlock();
-
     if (!force && exists)
     {
-        to_update_files_mutex.lock();
-        to_update_files[full_file] = new FileRegistered(*fr);
-        to_update_files_mutex.unlock();
+        add_unfinished_file(full_file);
         return 0;
     }
 
@@ -262,16 +269,17 @@ int WorkerFiles::add_file_to_list(const std::string& file, const std::string& pa
         return -1;
     }
 
-    fr->file_id = files_id[0];
-
-    to_add_files_mutex.lock();
-    to_add_files[full_file] = new FileRegistered(*fr);
-    to_add_files_mutex.unlock();
-
     working_files_mutex.lock();
     working_files[full_file]->file_id = files_id[0];
+    FileRegistered* to_add = new FileRegistered(*working_files[full_file]);
     working_files_mutex.unlock();
 
+    to_add_files_mutex.lock();
+    to_add_files[full_file] = to_add;
+    to_add_files_mutex.unlock();
+
+    // Not before, the worker thread forgets the files without ID
+    add_unfinished_file(full_file);
     return 0;
 }
 
@@ -305,14 +313,11 @@ int WorkerFiles::add_file_to_list(long id, const std::string& full_file, const s
     working_files[full_file] = fr;
     working_files_mutex.unlock();
 
-    unfinished_files_mutex.lock();
-    unfinished_files.push_back(full_file);
-    unfinished_files_mutex.unlock();
-
     to_add_files_mutex.lock();
     to_add_files[full_file] = new FileRegistered(*fr);
     to_add_files_mutex.unlock();
 
+    add_unfinished_file(full_file);
     return 0;
 }
 
@@ -353,18 +358,16 @@ int WorkerFiles::add_attachment_to_list(const std::string& file, int policy, int
         else
             fr = new FileRegistered;
         fr->analyzed = it->second->analyzed;
+
+        // Keep the old index for the same file
+        fr->index = it->second->index;
+        fr->file_id = it->second->file_id;
     }
     else
         fr = new FileRegistered;
     working_files_mutex.unlock();
 
-    // Keep the old index for the same file
-    if (exists)
-    {
-        fr->index = working_files[file]->index;
-        fr->file_id = working_files[file]->file_id;
-    }
-    else
+    if (!exists)
         fr->index = file_index++;
 
     fr->filename = file;
@@ -378,6 +381,13 @@ int WorkerFiles::add_attachment_to_list(const std::string& file, int policy, int
         fr->options.push_back(options[i]);
     fr->mil_version=mainwindow->mil_version();
 
+    if (exists)
+    {
+        to_update_files_mutex.lock();
+        to_update_files[file] = new FileRegistered(*fr);
+        to_update_files_mutex.unlock();
+    }
+
     working_files_mutex.lock();
 
     if (exists)
@@ -385,15 +395,9 @@ int WorkerFiles::add_attachment_to_list(const std::string& file, int policy, int
     working_files[file] = fr;
     working_files_mutex.unlock();
 
-    unfinished_files_mutex.lock();
-    unfinished_files.push_back(file);
-    unfinished_files_mutex.unlock();
-
     if (exists)
     {
-        to_update_files_mutex.lock();
-        to_update_files[file] = new FileRegistered(*fr);
-        to_update_files_mutex.unlock();
+        add_unfinished_file(file);
         return 0;
     }
 
@@ -414,13 +418,21 @@ int WorkerFiles::add_attachment_to_list(const std::string& file, int policy, int
         return -1;
     }
 
-    fr->file_id = files_id[0];
-
     working_files_mutex.lock();
     working_files[file]->file_id = files_id[0];
     working_files_mutex.unlock();
 
+    // Not before, the worker thread forgets the files without ID
+    add_unfinished_file(file);
     return 0;
+}
+
+//---------------------------------------------------------------------------
+void WorkerFiles::add_unfinished_file(const std::string& file)
+{
+    unfinished_files_mutex.lock();
+    unfinished_files.push_back(file);
+    unfinished_files_mutex.unlock();
 }
 
 //---------------------------------------------------------------------------
@@ -660,11 +672,9 @@ void WorkerFiles::update_unfinished_files()
     for (size_t i = 0; i < files.size(); ++i)
     {
         FileRegistered* fr = get_file_registered_from_file(files[i]);
-        if (!fr)
-        {
-            vec.push_back(files[i]);
+        if (!fr) // Removed
             continue;
-        }
+        const FileRegistered request(*fr);
 
         MediaConchLib::Checker_StatusRes st_res;
         int ret = mainwindow->is_analyze_finished(files[i], st_res, err);
@@ -689,21 +699,19 @@ void WorkerFiles::update_unfinished_files()
             std::map<std::string, std::string> options;
             std::vector<MediaConchLib::Checker_ValidateRes*> res;
 
+            // The file is finished even if there is an error, e.g. if the policy was removed during the analysis
             if (mainwindow->validate((MediaConchLib::report)fr->report_kind, files[i],
                 policies_ids, policies_contents, options, res, err) < 0)
-            {
                 mainwindow->set_str_msg_to_status_bar(err);
-                continue;
-            }
             else if (!res.size())
-            {
                 mainwindow->set_str_msg_to_status_bar("Internal error: Validate result is not correct.");
-                continue;
+            else
+            {
+                fr->implementation_valid = res[0]->valid;
+                fr->implementation_has_info = res[0]->has_info;
+                fr->implementation_has_warning = res[0]->has_warning;
+                fr->implementation_has_checks = res[0]->has_checks;
             }
-            fr->implementation_valid = res[0]->valid;
-            fr->implementation_has_info = res[0]->has_info;
-            fr->implementation_has_warning = res[0]->has_warning;
-            fr->implementation_has_checks = res[0]->has_checks;
 
             for (size_t j = 0; j < res.size(); ++j)
                 delete res[j];
@@ -715,14 +723,13 @@ void WorkerFiles::update_unfinished_files()
 
                 if (mainwindow->validate(MediaConchLib::report_Max, files[i],
                     policies_ids, policies_contents, options, res, err) < 0)
-                    continue;
-
-                if (!res.size())
-                    continue;
-
-                fr->policy_valid = res[0]->valid;
-                fr->policy_has_info = res[0]->has_info;
-                fr->policy_has_warning = res[0]->has_warning;
+                    mainwindow->set_str_msg_to_status_bar(err);
+                else if (res.size())
+                {
+                    fr->policy_valid = res[0]->valid;
+                    fr->policy_has_info = res[0]->has_info;
+                    fr->policy_has_warning = res[0]->has_warning;
+                }
                 for (size_t j = 0; j < res.size(); ++j)
                     delete res[j];
                 res.clear();
@@ -736,40 +743,35 @@ void WorkerFiles::update_unfinished_files()
             vec.push_back(files[i]);
         }
 
-        to_update_files_mutex.lock();
-        if (to_update_files.find(files[i]) != to_update_files.end())
-        {
-            delete to_update_files[files[i]];
-            to_update_files[files[i]] = new FileRegistered(*fr);
-        }
-        else
-            to_update_files[files[i]] = new FileRegistered(*fr);
-        to_update_files_mutex.unlock();
-
+        FileRegistered* to_update = new FileRegistered(*fr);
         working_files_mutex.lock();
-        if (working_files.find(files[i]) != working_files.end())
+        std::map<std::string, FileRegistered*>::iterator it = working_files.find(files[i]);
+        if (it != working_files.end() && it->second && is_same_request(FileRegistered(*it->second), request))
         {
-            delete working_files[files[i]];
-            working_files[files[i]] = fr;
+            to_update_files_mutex.lock();
+            if (to_update_files.find(files[i]) != to_update_files.end())
+                delete to_update_files[files[i]];
+            to_update_files[files[i]] = to_update;
+            to_update_files_mutex.unlock();
+
+            delete it->second;
+            it->second = fr;
         }
         else
+        {
+            // Removed or requested again with other parameters during this pass
+            if (fr->analyzed)
+                vec.push_back(files[i]);
+            delete to_update;
             delete fr;
+        }
         working_files_mutex.unlock();
     }
 
     unfinished_files_mutex.lock();
-    if (files.size() != unfinished_files.size())
-    {
-        for (size_t i = 0; i < unfinished_files.size(); ++i)
-        {
-            size_t j = 0;
-            for (; j < files.size(); ++j)
-                if (files[j] == unfinished_files[i])
-                    break;
-            if (j == files.size())
-                vec.push_back(unfinished_files[i]);
-        }
-    }
+    for (size_t i = files.size(); i < unfinished_files.size(); ++i) // Added during this pass
+        if (std::find(vec.begin(), vec.end(), unfinished_files[i]) == vec.end())
+            vec.push_back(unfinished_files[i]);
     unfinished_files = vec;
     unfinished_files_mutex.unlock();
 }
