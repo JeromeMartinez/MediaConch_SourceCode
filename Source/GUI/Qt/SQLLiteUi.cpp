@@ -28,7 +28,7 @@ namespace MediaConch {
 // SQLLiteUi
 //***************************************************************************
 
-int SQLLiteUi::ui_current_version          = 16;
+int SQLLiteUi::ui_current_version          = 17;
 
 //***************************************************************************
 // Constructor/Destructor
@@ -116,6 +116,7 @@ int SQLLiteUi::ui_update_table()
     // UPDATE_UI_TABLE_FOR_VERSION(13); nothing to do
     UPDATE_UI_TABLE_FOR_VERSION(14);
     // UPDATE_UI_TABLE_FOR_VERSION(15); nothing to do
+    UPDATE_UI_TABLE_FOR_VERSION(16);
 
 #undef UPDATE_UI_TABLE_FOR_VERSION
 
@@ -144,8 +145,8 @@ int SQLLiteUi::ui_add_file(const FileRegistered* file)
 
     reports.clear();
     create << "INSERT INTO UI ";
-    create << "(FILENAME, FILEPATH, POLICY, DISPLAY, ANALYZED, IMPLEMENTATION_VALID, IMPLEMENTATION_HAS_INFO, IMPLEMENTATION_HAS_WARNING, POLICY_VALID, POLICY_HAS_INFO, POLICY_HAS_WARNING, VERBOSITY, OPTIONS, MIL_VERSION)";
-    create << " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+    create << "(FILENAME, FILEPATH, POLICY, DISPLAY, ANALYZED, IMPLEMENTATION_VALID, IMPLEMENTATION_HAS_INFO, IMPLEMENTATION_HAS_WARNING, POLICY_VALID, POLICY_HAS_INFO, POLICY_HAS_WARNING, VERBOSITY, OPTIONS, MIL_VERSION, POLICY_REFERENCE)";
+    create << " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
     query = create.str();
 
     const char* end = NULL;
@@ -211,6 +212,10 @@ int SQLLiteUi::ui_add_file(const FileRegistered* file)
     if (ret != SQLITE_OK)
         return -1;
 
+    ret = sqlite3_bind_blob(stmt, 15, file->policy_reference.c_str(), file->policy_reference.length(), SQLITE_STATIC);
+    if (ret != SQLITE_OK)
+        return -1;
+
     return execute();
 }
 
@@ -244,12 +249,12 @@ int SQLLiteUi::ui_create_files(const std::vector<FileRegistered*>& files)
 
     reports.clear();
     create << "INSERT INTO UI ";
-    create << "(FILENAME, FILEPATH, POLICY, DISPLAY, ANALYZED, IMPLEMENTATION_VALID, IMPLEMENTATION_HAS_INFO, IMPLEMENTATION_HAS_WARNING, POLICY_VALID, POLICY_HAS_INFO, POLICY_HAS_WARNING, VERBOSITY, OPTIONS, MIL_VERSION) VALUES";
+    create << "(FILENAME, FILEPATH, POLICY, DISPLAY, ANALYZED, IMPLEMENTATION_VALID, IMPLEMENTATION_HAS_INFO, IMPLEMENTATION_HAS_WARNING, POLICY_VALID, POLICY_HAS_INFO, POLICY_HAS_WARNING, VERBOSITY, OPTIONS, MIL_VERSION, POLICY_REFERENCE) VALUES";
     for (size_t i = 0; i < files.size(); ++i)
     {
         if (i)
             create << ",";
-        create << " (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        create << " (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     }
 
     create << ";";
@@ -260,7 +265,7 @@ int SQLLiteUi::ui_create_files(const std::vector<FileRegistered*>& files)
     if (prepare_v2(query, err) < 0)
         return -1;
 
-    int nb_column = 14;
+    int nb_column = 15;
     int ret = SQLITE_OK;
     for (size_t i = 0; i < files.size(); ++i)
     {
@@ -324,6 +329,10 @@ int SQLLiteUi::ui_create_files(const std::vector<FileRegistered*>& files)
         if (ret != SQLITE_OK)
             return -1;
 
+        ret = sqlite3_bind_blob(stmt, i * nb_column + 15, file->policy_reference.c_str(), file->policy_reference.length(), SQLITE_STATIC);
+        if (ret != SQLITE_OK)
+            return -1;
+
     }
 
     return execute();
@@ -347,7 +356,8 @@ int SQLLiteUi::ui_update_file(const FileRegistered* file)
     create << "POLICY_HAS_WARNING         = ?, ";
     create << "VERBOSITY                  = ?, ";
     create << "OPTIONS                    = ?, ";
-    create << "MIL_VERSION                = ?  ";
+    create << "MIL_VERSION                = ?, ";
+    create << "POLICY_REFERENCE           = ?  ";
     create << "WHERE FILENAME             = ?  ";
     create << "AND   FILEPATH             = ? ;";
 
@@ -408,11 +418,15 @@ int SQLLiteUi::ui_update_file(const FileRegistered* file)
     if (ret != SQLITE_OK)
         return -1;
 
-    ret = sqlite3_bind_blob(stmt, 13, file->filename.c_str(), file->filename.length(), SQLITE_STATIC);
+    ret = sqlite3_bind_blob(stmt, 13, file->policy_reference.c_str(), file->policy_reference.length(), SQLITE_STATIC);
     if (ret != SQLITE_OK)
         return -1;
 
-    ret = sqlite3_bind_blob(stmt, 14, file->filepath.c_str(), file->filepath.length(), SQLITE_STATIC);
+    ret = sqlite3_bind_blob(stmt, 14, file->filename.c_str(), file->filename.length(), SQLITE_STATIC);
+    if (ret != SQLITE_OK)
+        return -1;
+
+    ret = sqlite3_bind_blob(stmt, 15, file->filepath.c_str(), file->filepath.length(), SQLITE_STATIC);
     if (ret != SQLITE_OK)
         return -1;
 
@@ -425,13 +439,13 @@ int SQLLiteUi::ui_update_files(const std::vector<FileRegistered*>& files)
     std::stringstream create;
 
     reports.clear();
-    create << "WITH Tmp(FILENAME, FILEPATH, POLICY, DISPLAY, ANALYZED, IMPLEMENTATION_VALID, IMPLEMENTATION_HAS_INFO, IMPLEMENTATION_HAS_WARNING, POLICY_VALID, POLICY_HAS_INFO, POLICY_HAS_WARNING, VERBOSITY, OPTIONS, MIL_VERSION)";
+    create << "WITH Tmp(FILENAME, FILEPATH, POLICY, DISPLAY, ANALYZED, IMPLEMENTATION_VALID, IMPLEMENTATION_HAS_INFO, IMPLEMENTATION_HAS_WARNING, POLICY_VALID, POLICY_HAS_INFO, POLICY_HAS_WARNING, VERBOSITY, OPTIONS, MIL_VERSION, POLICY_REFERENCE)";
     create << "AS (VALUES";
     for (size_t i = 0; i < files.size(); ++i)
     {
         if (i)
             create << ", ";
-        create << "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        create << "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     }
     create << ") ";
 
@@ -447,7 +461,8 @@ int SQLLiteUi::ui_update_files(const std::vector<FileRegistered*>& files)
     create << "POLICY_HAS_WARNING = (SELECT POLICY_HAS_WARNING FROM Tmp WHERE UI.FILENAME = Tmp.FILENAME AND UI.FILEPATH = Tmp.FILEPATH), ";
     create << "VERBOSITY = (SELECT VERBOSITY FROM Tmp WHERE UI.FILENAME = Tmp.FILENAME AND UI.FILEPATH = Tmp.FILEPATH), ";
     create << "OPTIONS = (SELECT OPTIONS FROM Tmp WHERE UI.FILENAME = Tmp.FILENAME AND UI.FILEPATH = Tmp.FILEPATH), ";
-    create << "MIL_VERSION = (SELECT MIL_VERSION FROM Tmp WHERE UI.FILENAME = Tmp.FILENAME AND UI.FILEPATH = Tmp.FILEPATH) ";
+    create << "MIL_VERSION = (SELECT MIL_VERSION FROM Tmp WHERE UI.FILENAME = Tmp.FILENAME AND UI.FILEPATH = Tmp.FILEPATH), ";
+    create << "POLICY_REFERENCE = (SELECT POLICY_REFERENCE FROM Tmp WHERE UI.FILENAME = Tmp.FILENAME AND UI.FILEPATH = Tmp.FILEPATH) ";
     create << " WHERE FILENAME IN (SELECT FILENAME FROM Tmp) AND  FILEPATH IN (SELECT FILEPATH FROM Tmp)";
 
     query = create.str();
@@ -458,7 +473,7 @@ int SQLLiteUi::ui_update_files(const std::vector<FileRegistered*>& files)
     if (ret != SQLITE_OK || !stmt || (end && *end))
         return -1;
 
-    int nb_column = 14;
+    int nb_column = 15;
     for (size_t i = 0; i < files.size(); ++i)
     {
         FileRegistered* file = files[i];
@@ -521,6 +536,10 @@ int SQLLiteUi::ui_update_files(const std::vector<FileRegistered*>& files)
         ret = sqlite3_bind_int64(stmt, i * nb_column + 14, (sqlite3_int64)file->mil_version);
         if (ret != SQLITE_OK)
             return -1;
+
+        ret = sqlite3_bind_blob(stmt, i * nb_column + 15, file->policy_reference.c_str(), file->policy_reference.length(), SQLITE_STATIC);
+        if (ret != SQLITE_OK)
+            return -1;
     }
 
     return execute();
@@ -531,7 +550,7 @@ int SQLLiteUi::ui_get_file(FileRegistered* file)
 {
     std::stringstream create;
 
-    std::string p("POLICY");
+    std::string p("POLICY_REFERENCE"); // "POLICY" is an ID, not the same after a restart
     std::string d("DISPLAY");
     std::string a("ANALYZED");
     std::string i_v("IMPLEMENTATION_VALID");
@@ -568,7 +587,7 @@ int SQLLiteUi::ui_get_file(FileRegistered* file)
     std::map<std::string, std::string> r = reports[0];
 
     if (r.find(p) != r.end())
-        file->policy = std_string_to_int(r[p]);
+        file->policy_reference = r[p];
     if (r.find(d) != r.end())
         file->display = std_string_to_int(r[d]);
     if (r.find(a) != r.end())
@@ -718,7 +737,7 @@ void SQLLiteUi::ui_get_elements(std::vector<FileRegistered*>& vec)
     std::stringstream create;
     std::string name("FILENAME");
     std::string path("FILEPATH");
-    std::string p("POLICY");
+    std::string p("POLICY_REFERENCE"); // "POLICY" is an ID, not the same after a restart
     std::string d("DISPLAY");
     std::string a("ANALYZED");
     std::string i_v("IMPLEMENTATION_VALID");
@@ -754,7 +773,7 @@ void SQLLiteUi::ui_get_elements(std::vector<FileRegistered*>& vec)
             if (reports[i].find(path) != reports[i].end())
                 file->filepath = reports[i][path];
             if (reports[i].find(p) != reports[i].end())
-                file->policy = std_string_to_int(reports[i][p]);
+                file->policy_reference = reports[i][p];
             if (reports[i].find(d) != reports[i].end())
                 file->display = std_string_to_int(reports[i][d]);
             if (reports[i].find(a) != reports[i].end())

@@ -41,6 +41,7 @@ public:
         this->filepath = f.filepath;
         this->file_id = f.file_id;
         this->policy = f.policy;
+        this->policy_reference = f.policy_reference;
         this->display = f.display;
         this->verbosity = f.verbosity;
         this->analyze_percent = f.analyze_percent;
@@ -75,7 +76,8 @@ public:
 
     double                    analyze_percent;
     long                      file_id;
-    int                       policy;
+    int                       policy; // valid only during the current execution
+    std::string               policy_reference; // for the database, see MediaConchLib::policy_get_reference()
     int                       display;
     int                       verbosity;
 

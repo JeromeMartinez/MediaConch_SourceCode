@@ -557,6 +557,51 @@ int MediaConchLib::policy_get_name(int user, int id, std::string& name, std::str
 }
 
 //---------------------------------------------------------------------------
+int MediaConchLib::policy_get_reference(int user, int id, std::string& reference, std::string& err)
+{
+    if (!use_daemon)
+        return core->policies.policy_get_reference(user, id, reference, err);
+
+    // The daemon does not provide the file name
+    std::string name;
+    reference = std::string();
+    if (policy_get_name(user, id, name, err) < 0)
+        return -1;
+
+    reference = "name:" + name;
+    return 0;
+}
+
+//---------------------------------------------------------------------------
+int MediaConchLib::policy_get_id_from_reference(int user, const std::string& reference, std::string& err)
+{
+    if (!use_daemon)
+        return core->policies.policy_get_id_from_reference(user, reference, err);
+
+    std::vector<std::pair<int, std::string> > names;
+    if (policy_get_policies_names_list(user, names, err) < 0)
+        return -1;
+
+    int id = -1;
+    for (size_t i = 0; i < names.size(); ++i)
+    {
+        if (reference != "name:" + names[i].second)
+            continue;
+
+        if (id != -1)
+        {
+            err = "Several policies have the same name";
+            return -1;
+        }
+        id = names[i].first;
+    }
+
+    if (id == -1)
+        err = "Policy not existing";
+    return id;
+}
+
+//---------------------------------------------------------------------------
 size_t MediaConchLib::policy_get_policies_count(int user, std::string& err) const
 {
     if (use_daemon)

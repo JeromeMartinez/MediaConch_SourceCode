@@ -371,6 +371,9 @@ public:
     size_t                       policy_get_policies_count(int user, std::string& err) const;
     int                          policy_get(int user, int pos, const std::string& format, bool must_be_public,
                                             Get_Policy&, std::string& err);
+    // Reference to a policy which can be stored, the ID of a policy is not the same after a restart
+    int                          policy_get_reference(int user, int id, std::string& reference, std::string& err);
+    int                          policy_get_id_from_reference(int user, const std::string& reference, std::string& err);
     int                          policy_get_name(int user, int id, std::string& name, std::string& err);
     int                          policy_get_policies(int user, const std::vector<int>&, const std::string& format, Get_Policies&, std::string& error);
     int                          policy_get_public_policies(std::vector<Policy_Public_Policy*>& policies, std::string& err);

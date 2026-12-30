@@ -465,12 +465,7 @@ namespace MediaConch
         const QString load_display_path = values.value("load_display_path").toString();
 
         //policy
-        if (policy == "-2")
-            settings.change_default_policy("last");
-        else if (policy == "-1")
-            settings.change_default_policy("");
-        else
-            settings.change_default_policy(policy.toUtf8().data());
+        mainwindow->change_default_policy(policy.toInt());
 
         //display
         if (display == "-1")

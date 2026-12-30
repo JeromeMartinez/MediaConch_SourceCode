@@ -13,6 +13,7 @@
 #include <QString>
 #include <QDir>
 #include <QTimer>
+#include <algorithm>
 
 namespace MediaConch {
 
@@ -217,6 +218,7 @@ int WorkerFiles::add_file_to_list(const std::string& file, const std::string& pa
     fr->filename = file;
     fr->filepath = path;
     fr->policy = policy;
+    fr->policy_reference = mainwindow->get_policy_reference(policy);
     fr->display = display;
     fr->verbosity = verbosity;
     fr->create_policy = create_policy;
@@ -368,6 +370,7 @@ int WorkerFiles::add_attachment_to_list(const std::string& file, int policy, int
     fr->filename = file;
     fr->filepath = "";
     fr->policy = policy;
+    fr->policy_reference = mainwindow->get_policy_reference(policy);
     fr->display = display;
     fr->verbosity = verbosity;
     fr->create_policy = false;
@@ -425,6 +428,7 @@ int WorkerFiles::update_policy_of_file_registered_from_file(long file_id, long p
 {
     std::string file;
     FileRegistered* fr = NULL;
+    const std::string policy_reference = mainwindow->get_policy_reference(policy);
     working_files_mutex.lock();
     std::map<std::string, FileRegistered*>::iterator it = working_files.begin();
     for (; it != working_files.end(); ++it)
@@ -446,6 +450,7 @@ int WorkerFiles::update_policy_of_file_registered_from_file(long file_id, long p
     }
 
     fr->policy = policy;
+    fr->policy_reference = policy_reference;
 
     bool policy_valid = false, policy_has_info = false, policy_has_warning =false;
     if (!fr->analyzed)
@@ -491,6 +496,33 @@ int WorkerFiles::update_policy_of_file_registered_from_file(long file_id, long p
     to_update_files[file] = new FileRegistered(tmp);
     to_update_files_mutex.unlock();
     return 0;
+}
+
+//---------------------------------------------------------------------------
+void WorkerFiles::clean_policy_references()
+{
+    working_files_mutex.lock();
+    std::map<std::string, FileRegistered*>::iterator it = working_files.begin();
+    for (; it != working_files.end(); ++it)
+    {
+        if (!it->second || !it->second->policy_reference.length() ||
+            mainwindow->get_policy_from_reference(it->second->policy_reference) >= 0)
+            continue;
+
+        it->second->policy_reference = std::string();
+
+        to_update_files_mutex.lock();
+        FileRegistered*& to_update = to_update_files[it->first];
+        if (to_update)
+            to_update->policy_reference = std::string();
+        else
+        {
+            to_update = new FileRegistered(*it->second);
+            to_update->create_policy = false;
+        }
+        to_update_files_mutex.unlock();
+    }
+    working_files_mutex.unlock();
 }
 
 //---------------------------------------------------------------------------
@@ -840,7 +872,9 @@ void WorkerFiles::update_registered_files_in_db(const std::vector<FileRegistered
     if (!db)
         return;
 
-    db->ui_update_files(files);
+    // By group, there is a limit in the count of parameters of a request
+    for (size_t i = 0; i < files.size(); i += 50)
+        db->ui_update_files(std::vector<FileRegistered*>(files.begin() + i, files.begin() + std::min(i + 50, files.size())));
 }
 
 //---------------------------------------------------------------------------
@@ -893,7 +927,6 @@ void WorkerFiles::fill_registered_files_from_db()
     for (size_t i = 0; i < vec.size(); ++i)
     {
         std::string err2;
-        QString err;
         FileRegistered *fr = vec[i];
         bool force = false;
 
@@ -908,11 +941,15 @@ void WorkerFiles::fill_registered_files_from_db()
         full_file += fr->filename;
 
         //check if policy still exists
-        MediaConchLib::Get_Policy p;
-        if (fr->policy != -1 && mainwindow->policy_get(fr->policy, "JSON", p, err) < 0)
+        fr->policy = mainwindow->get_policy_from_reference(fr->policy_reference);
+        if (fr->policy == -1)
         {
-            mainwindow->set_msg_to_status_bar(err);
-            fr->policy = -1;
+            if (fr->policy_reference.length())
+                mainwindow->set_str_msg_to_status_bar("Policy not existing");
+            fr->policy_reference = std::string();
+            fr->policy_valid = false;
+            fr->policy_has_info = false;
+            fr->policy_has_warning = false;
         }
 
         // reload or delete outdated results

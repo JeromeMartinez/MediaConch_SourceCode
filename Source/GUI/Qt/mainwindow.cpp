@@ -114,6 +114,7 @@ MainWindow::MainWindow(QWidget *parent) :
     {
         MCL.load_system_policy();
         MCL.load_existing_policy();
+        clean_policy_references();
     }
 
     // Groups
@@ -270,8 +271,7 @@ int MainWindow::add_file_to_list(const QString& file, const QString& path,
     int verbosity_i = v.toInt();
 
     // Save configuration used
-    std::string policy_str;
-    uisettings.change_last_policy(policy.toUtf8().data());
+    uisettings.change_last_policy(get_policy_reference(policy.toInt()));
     uisettings.change_last_display(displays_list[display_i].toUtf8().data());
     uisettings.change_last_verbosity(verbosity_i);
 
@@ -1137,6 +1137,8 @@ int MainWindow::policy_move(int id, int dst_policy_id, QString& err)
     int ret = MCL.policy_move(user, id, dst_policy_id, error);
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
+    else
+        clean_policy_references();
     return ret;
 }
 
@@ -1249,6 +1251,8 @@ int MainWindow::policy_remove(int id, QString& err)
     int ret = MCL.policy_remove(user, id, error);
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
+    else
+        clean_policy_references();
     return ret;
 }
 
@@ -1346,6 +1350,8 @@ int MainWindow::clear_policies(QString& err)
     int ret = MCL.policy_clear_policies(user, error);
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
+    else
+        clean_policy_references();
     return ret;
 }
 
@@ -1363,14 +1369,64 @@ size_t MainWindow::get_policies_count(QString& err) const
 int MainWindow::select_correct_policy()
 {
     // Policy
-    std::string policy = uisettings.get_default_policy();
-    if (policy == "last")
-        policy = uisettings.get_last_policy();
+    int policy = get_default_policy();
+    if (policy == -2)
+        policy = get_policy_from_reference(uisettings.get_last_policy());
 
-    if (!policy.length())
+    return policy;
+}
+
+//---------------------------------------------------------------------------
+int MainWindow::get_default_policy()
+{
+    const std::string reference = uisettings.get_default_policy();
+    if (!reference.length())
         return -1;
 
-    return QString().fromUtf8(policy.c_str(), policy.length()).toInt();
+    int id = get_policy_from_reference(reference);
+    return id < 0 ? -2 : id;
+}
+
+//---------------------------------------------------------------------------
+void MainWindow::change_default_policy(int id)
+{
+    uisettings.change_default_policy(id == -2 ? std::string("last") : get_policy_reference(id));
+}
+
+//---------------------------------------------------------------------------
+std::string MainWindow::get_policy_reference(int id)
+{
+    std::string reference, error;
+    if (id < 0 || MCL.policy_get_reference(user, id, reference, error) < 0)
+        return std::string();
+
+    return reference;
+}
+
+//---------------------------------------------------------------------------
+int MainWindow::get_policy_from_reference(const std::string& reference)
+{
+    if (!reference.length() || reference == "last")
+        return -1;
+
+    std::string error;
+    int id = MCL.policy_get_id_from_reference(user, reference, error);
+    return id < 0 ? -1 : id;
+}
+
+//---------------------------------------------------------------------------
+// Forget the policies no more existing, else a new policy with the same file name would be used instead
+void MainWindow::clean_policy_references()
+{
+    std::string policy = uisettings.get_default_policy();
+    if (policy.length() && policy != "last" && get_policy_from_reference(policy) < 0)
+        uisettings.change_default_policy("last");
+
+    policy = uisettings.get_last_policy();
+    if (policy.length() && get_policy_from_reference(policy) < 0)
+        uisettings.change_last_policy(std::string());
+
+    workerfiles.clean_policy_references();
 }
 
 //---------------------------------------------------------------------------

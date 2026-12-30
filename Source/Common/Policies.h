@@ -85,6 +85,9 @@ public:
     int         get_policies(int user, const std::vector<int>&, const std::string& format,
                              MediaConchLib::Get_Policies& ps, std::string& err);
     int         get_public_policies(std::vector<MediaConchLib::Policy_Public_Policy*>& policies, std::string& err);
+    // The ID of a policy depends on the loading order, the reference is for storing a link to a (root) policy between 2 executions
+    int         policy_get_reference(int user, int id, std::string& reference, std::string& err);
+    int         policy_get_id_from_reference(int user, const std::string& reference, std::string& err);
     int         get_policies_names_list(int user, std::vector<std::pair<int, std::string> >& ps, std::string& err);
     int         policy_get(int user, int pos, const std::string& format, bool must_be_public,
                            MediaConchLib::Get_Policy& policy, std::string& err);
@@ -154,6 +157,8 @@ private:
 
     //Helper
     void unified_file_name(std::string& filename);
+    std::string save_name_to_reference(const std::string& save_name) const;
+    bool is_save_name_used(int user, const std::string& save_name);
     void delete_xslt_sub_policy(std::map<size_t, Policy*>& policies, XsltPolicy* p);
     void find_save_name(int user, const char* base, std::string& save_name, const char* filename = NULL);
     void find_new_policy_name(int user, std::string& title);

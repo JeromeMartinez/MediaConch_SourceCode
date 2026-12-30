@@ -49,13 +49,7 @@ SettingsPage::SettingsPage(MainWindow* m, OnlineClient* o) : QWidget(m), mainwin
     policy_combo = new QComboBox;
     connect(policy_combo, activated, this, [this]()
     {
-        const QVariant policy = policy_combo->currentData();
-        std::string value;
-        if (policy.toString() == "last")
-            value = "last";
-        else if (policy.toInt() >= 0)
-            value = to_string(policy.toString());
-        mainwindow->get_settings().change_default_policy(value);
+        mainwindow->change_default_policy(policy_combo->currentData().toInt());
         saved();
     });
     display_combo = new QComboBox;
@@ -151,17 +145,9 @@ void SettingsPage::reload()
     const UiSettings& settings = mainwindow->get_settings();
     const QString last = tr("Last used");
 
-    const QString policy = to_qstring(settings.get_default_policy());
     fill_policy_combo(policy_combo, mainwindow, -1);
-    policy_combo->insertItem(0, last, "last");
-    policy_combo->setCurrentIndex(0);
-    if (policy != "last")
-    {
-        policy_combo->setCurrentIndex(1); // No policy
-        for (int i = 0; i < policy_combo->count() && !policy.isEmpty(); ++i)
-            if (policy_combo->itemData(i).isValid() && policy_combo->itemData(i).toString() == policy)
-                policy_combo->setCurrentIndex(i);
-    }
+    policy_combo->insertItem(0, last, -2);
+    select_data(policy_combo, mainwindow->get_default_policy());
 
     const QString display = to_qstring(settings.get_default_display());
     fill_display_combo(display_combo, mainwindow, 0);

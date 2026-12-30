@@ -695,6 +695,44 @@ int Policies::get_policies_names_list(int user, std::vector<std::pair<int, std::
     return 0;
 }
 
+int Policies::policy_get_reference(int user, int id, std::string& reference, std::string& err)
+{
+    reference = std::string();
+    Policy *p = get_policy(user, id, err);
+    if (!p)
+        return -1;
+
+    if (p->is_system)
+        reference = "system:" + p->name;
+    else if (p->filename.length() && (p->type != POLICY_XSLT || ((XsltPolicy*)p)->parent_id == (size_t)-1))
+        reference = save_name_to_reference(p->filename);
+    else
+    {
+        err = "The policy is not saved in its own file";
+        return -1;
+    }
+
+    return 0;
+}
+
+int Policies::policy_get_id_from_reference(int user, const std::string& reference, std::string& err)
+{
+    if (policies.find(user) == policies.end())
+        add_system_policies_to_user_policies(user);
+
+    std::map<size_t, Policy*>& user_policies = policies[user];
+    std::map<size_t, Policy*>::iterator it = user_policies.begin();
+    for (; it != user_policies.end(); ++it)
+    {
+        std::string ref, tmp;
+        if (it->second && !policy_get_reference(user, (int)it->first, ref, tmp) && ref == reference)
+            return (int)it->first;
+    }
+
+    err = "Policy not existing";
+    return -1;
+}
+
 int Policies::erase_xslt_policy_node(std::map<size_t, Policy *>& user_policies, int id, std::string& err)
 {
     std::map<size_t, Policy *>::iterator it = user_policies.find(id);
@@ -1365,12 +1403,63 @@ void Policies::find_save_name(int user, const char* basename, std::string& save_
         ss << ".xsl";
 
         ZenLib::Ztring z_path = ZenLib::Ztring().From_UTF8(ss.str());
-        if (!ZenLib::File::Exists(z_path))
+        if (!ZenLib::File::Exists(z_path) && !is_save_name_used(user, ss.str()))
         {
             save_name = ss.str();
             break;
         }
     }
+}
+
+std::string Policies::save_name_to_reference(const std::string& save_name) const
+{
+    std::string name(save_name);
+    std::string path(Core::get_local_data_path());
+    path += "policies/";
+
+#if defined(_WIN32)
+    std::string* paths[] = {&name, &path};
+    for (size_t i = 0; i < 2; ++i)
+    {
+        size_t pos = 0;
+        while ((pos = paths[i]->find('\\', pos)) != std::string::npos)
+            paths[i]->replace(pos, 1, "/");
+        pos = 1;
+        while ((pos = paths[i]->find("//", pos)) != std::string::npos)
+            paths[i]->erase(pos, 1);
+    }
+#endif
+
+    // Relative to the policies directory, it includes the user
+    if (!name.compare(0, path.length(), path))
+        name.erase(0, path.length());
+
+    return "file:" + name;
+}
+
+// A policy may be not yet saved, its name is reserved
+bool Policies::is_save_name_used(int user, const std::string& save_name)
+{
+    std::map<int, std::map<size_t, Policy *> >::iterator it = policies.find(user);
+    if (it == policies.end())
+        return false;
+
+    const std::string reference = save_name_to_reference(save_name);
+    std::map<size_t, Policy *>::iterator it_p = it->second.begin();
+    for (; it_p != it->second.end(); ++it_p)
+    {
+        Policy *p = it_p->second;
+        if (!p || p->is_system || !p->filename.length())
+            continue;
+
+        if (p->type == POLICY_XSLT && ((XsltPolicy*)p)->parent_id != (size_t)-1)
+            continue;
+
+        if (save_name_to_reference(p->filename) == reference)
+            return true;
+    }
+
+    return false;
 }
 
 void Policies::find_new_policy_name(int user, std::string& name)

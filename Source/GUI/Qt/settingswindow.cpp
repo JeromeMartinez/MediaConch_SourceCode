@@ -117,12 +117,7 @@ void SettingsWindow::create_policy_options(QString& policies)
     QString system_policy;
     QString user_policy;
 
-    std::string policy_str = main_window->get_settings().get_default_policy();
-    int selected_policy;
-    if (policy_str == "last")
-        selected_policy = -2;
-    else
-        selected_policy = QString().fromUtf8(policy_str.c_str(), policy_str.length()).toInt();
+    int selected_policy = main_window->get_default_policy();
 
     for (size_t i = 0; p.policies && i < p.policies->size(); ++i)
     {

@@ -178,6 +178,11 @@ public:
     int                         get_fields_for_type(const std::string& type, std::vector<std::string>& fields);
 
     int                         select_correct_policy();
+    int                         get_default_policy(); // ID, -1 for no policy, -2 for the last policy used
+    void                        change_default_policy(int id);
+    std::string                 get_policy_reference(int id);
+    int                         get_policy_from_reference(const std::string& reference);
+    void                        clean_policy_references();
     int                         select_correct_display();
     int                         select_correct_verbosity();
     std::string                 select_correct_parsespeed();
