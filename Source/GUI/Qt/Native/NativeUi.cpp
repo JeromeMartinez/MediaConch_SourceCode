@@ -149,7 +149,8 @@ void NativeUi::show_view(int view)
 void NativeUi::policy_created(int id)
 {
     policies->reload();
-    policies->select_policy(id);
+    if (!policies->has_changes())
+        policies->select_policy(id);
     checker->refresh_lists();
 }
 

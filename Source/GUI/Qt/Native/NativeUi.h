@@ -48,7 +48,7 @@ public:
     bool            can_close();
 
 public Q_SLOTS:
-    void            policy_created(int id);         // By the checker
+    void            policy_created(int id);         // By another page or from a file
 
 protected:
     void            dragEnterEvent(QDragEnterEvent* event) override;

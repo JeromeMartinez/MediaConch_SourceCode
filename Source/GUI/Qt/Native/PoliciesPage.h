@@ -86,6 +86,7 @@ public:
 
     void            reload();
     bool            leave();                              // Ask what to do with unsaved changes, false if canceled
+    bool            has_changes() const { return is_dirty; }
     void            select_policy(int id);
     void            import_files(const QStringList& files);
 
@@ -99,6 +100,7 @@ private Q_SLOTS:
     bool            save_form();
     void            revert_form();
     void            create_policy();
+    void            create_policy_from_file();
     void            create_sub_policy();
     void            create_rule();
     void            choose_import();
@@ -144,6 +146,7 @@ private:
     QPushButton*    save_button;
     QPushButton*    revert_button;
     QAction*        new_policy_action;
+    QAction*        new_from_file_action;
     QAction*        new_sub_policy_action;
     QAction*        new_rule_action;
     QAction*        import_action;

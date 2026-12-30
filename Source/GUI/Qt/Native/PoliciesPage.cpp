@@ -183,6 +183,8 @@ PoliciesPage::PoliciesPage(MainWindow* m, OnlineClient* o)
     // Actions
     new_policy_action = new_action(this, tr("New policy"));
     connect(new_policy_action, &QAction::triggered, this, &PoliciesPage::create_policy);
+    new_from_file_action = new_action(this, tr("New policy from a media file..."));
+    connect(new_from_file_action, &QAction::triggered, this, &PoliciesPage::create_policy_from_file);
     new_sub_policy_action = new_action(this, tr("New sub-policy"));
     connect(new_sub_policy_action, &QAction::triggered, this, &PoliciesPage::create_sub_policy);
     new_rule_action = new_action(this, tr("New rule"));
@@ -226,7 +228,7 @@ PoliciesPage::PoliciesPage(MainWindow* m, OnlineClient* o)
     QToolButton* const buttons[] = {new QToolButton, new QToolButton, new QToolButton, new QToolButton};
     buttons[0]->setText(tr("New"));
     QMenu* new_menu = new QMenu(this);
-    new_menu->addActions(QList<QAction*>() << new_policy_action << new_sub_policy_action << new_rule_action);
+    new_menu->addActions(QList<QAction*>() << new_policy_action << new_from_file_action << new_sub_policy_action << new_rule_action);
     buttons[0]->setMenu(new_menu);
     buttons[1]->setText(tr("Import"));
     QMenu* import_menu = new QMenu(this);
@@ -718,8 +720,36 @@ void PoliciesPage::create_policy()
         report_error(err);
         return;
     }
+
+    // Same default license as in the web pages
+    std::string name;
+    if (mainwindow->policy_get_name(id, name, err) < 0
+     || mainwindow->policy_change_info(id, name, std::string(), std::vector<std::string>(), std::string(), "CC-BY-SA-4.0+", err) < 0)
+        report_error(err);
     content_changed(id, PolicyKey(PolicyKey::POLICY, id));
     policy_form->focus_name();
+}
+
+//---------------------------------------------------------------------------
+void PoliciesPage::create_policy_from_file()
+{
+    if (!leave())
+        return;
+    const QString path = QFileDialog::getOpenFileName(this, tr("Create a policy with the characteristics of a file"),
+        to_qstring(mainwindow->select_correct_load_files_path()));
+    if (path.isEmpty())
+        return;
+
+    // The file is added to the checker, the policy is created when the analysis is finished (see NativeUi::policy_created())
+    const QFileInfo file(path);
+    mainwindow->set_last_load_files_path(to_string(file.absolutePath()));
+    std::string err;
+    if (mainwindow->add_file_to_list(file.fileName(), file.absolutePath(), QString::number(mainwindow->select_correct_policy()),
+                                     QString::number(mainwindow->select_correct_display()),
+                                     QString::number(mainwindow->select_correct_verbosity()), false, true, QStringList(), err) < 0)
+        report_error(to_qstring(err));
+    else
+        mainwindow->set_msg_to_status_bar(tr("Analysis in progress, the policy will be created when it is finished"));
 }
 
 //---------------------------------------------------------------------------
