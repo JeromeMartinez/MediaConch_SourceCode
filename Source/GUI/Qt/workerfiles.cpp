@@ -566,9 +566,9 @@ void WorkerFiles::clear_files()
 //---------------------------------------------------------------------------
 void WorkerFiles::update_files_registered()
 {
-    const bool is_finished = update_unfinished_files();
     update_delete_files_registered();
     update_add_files_registered();
+    const bool is_finished = update_unfinished_files();
     update_update_files_registered();
 
     unfinished_files_mutex.lock();
