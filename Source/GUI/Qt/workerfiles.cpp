@@ -28,7 +28,7 @@ static const int check_delay_daemon = 1000;
 
 //---------------------------------------------------------------------------
 WorkerFiles::WorkerFiles(MainWindow* m) : QThread(), mainwindow(m), db(NULL), timer(new QTimer),
-                                          file_index(0)
+                                          file_index(0), to_delete_all(false)
 {
     timer->setSingleShot(true);
     timer->moveToThread(this);
@@ -53,6 +53,11 @@ void WorkerFiles::run()
     timer->start(check_delay_min);
     exec();
     timer->stop();
+
+    // Changes since the last check
+    update_delete_files_registered();
+    update_add_files_registered();
+    update_update_files_registered();
 }
 
 //---------------------------------------------------------------------------
@@ -536,26 +541,34 @@ int WorkerFiles::update_policy_of_file_registered_from_file(long file_id, long p
 void WorkerFiles::clear_files()
 {
     working_files_mutex.lock();
-    std::map<std::string, FileRegistered*>::iterator it = working_files.begin();
-
-    for (; it != working_files.end(); ++it)
-    {
-        if (!it->second)
-            continue;
-
-        delete it->second;
-    }
+    std::map<std::string, FileRegistered*> files = working_files;
     working_files.clear();
     working_files_mutex.unlock();
-    remove_all_registered_file_from_db();
+
+    to_add_files_mutex.lock();
+    std::map<std::string, FileRegistered*>::iterator it = to_add_files.begin();
+    for (; it != to_add_files.end(); ++it)
+        delete it->second;
+    to_add_files.clear();
+    to_add_files_mutex.unlock();
+
+    to_delete_files_mutex.lock();
+    for (it = files.begin(); it != files.end(); ++it)
+    {
+        delete to_delete_files[it->first];
+        to_delete_files[it->first] = it->second;
+    }
+    to_delete_all = true;
+    to_delete_files_mutex.unlock();
+    wake_up();
 }
 
 //---------------------------------------------------------------------------
 void WorkerFiles::update_files_registered()
 {
     const bool is_finished = update_unfinished_files();
-    update_add_files_registered();
     update_delete_files_registered();
+    update_add_files_registered();
     update_update_files_registered();
 
     unfinished_files_mutex.lock();
@@ -578,7 +591,13 @@ void WorkerFiles::update_add_files_registered()
 {
     std::vector<FileRegistered*> vec;
     to_add_files_mutex.lock();
-    if (to_add_files.size())
+
+    // If files were closed since update_delete_files_registered(), the next check deletes them before adding the new ones
+    to_delete_files_mutex.lock();
+    const bool is_deleting = to_delete_all || !to_delete_files.empty();
+    to_delete_files_mutex.unlock();
+
+    if (!is_deleting && to_add_files.size())
     {
         std::map<std::string, FileRegistered*>::iterator it = to_add_files.begin();
         for (; it != to_add_files.end(); ++it)
@@ -633,24 +652,31 @@ void WorkerFiles::update_delete_files_registered()
     std::vector<long> ids;
 
     to_delete_files_mutex.lock();
-    if (to_delete_files.size())
-    {
-        std::map<std::string, FileRegistered*>::iterator it = to_delete_files.begin();
-        for (; it != to_delete_files.end(); ++it)
-        {
-            vec.push_back(it->second);
-            if (it->second)
-                ids.push_back(it->second->file_id);
-        }
-        to_delete_files.clear();
-    }
+    std::map<std::string, FileRegistered*> files = to_delete_files;
+    const bool is_all = to_delete_all;
+    to_delete_files.clear();
+    to_delete_all = false;
     to_delete_files_mutex.unlock();
+
+    std::map<std::string, FileRegistered*>::iterator it = files.begin();
+    for (; it != files.end(); ++it)
+        vec.push_back(it->second);
+
+    if (is_all)
+        remove_all_registered_file_from_db();
+    else if (vec.size())
+        remove_registered_files_from_db(vec);
 
     if (!vec.size())
         return;
 
-    remove_registered_files_from_db(vec);
+    // The analysis is still needed if the file has been requested again since
+    working_files_mutex.lock();
+    for (it = files.begin(); it != files.end(); ++it)
+        if (it->second && working_files.find(it->first) == working_files.end())
+            ids.push_back(it->second->file_id);
     mainwindow->checker_stop(ids);
+    working_files_mutex.unlock();
     for (size_t i = 0; i < vec.size(); ++i)
         delete vec[i];
     vec.clear();
@@ -821,35 +847,18 @@ void WorkerFiles::remove_file_registered_from_id(long file_id)
     if (!fr)
         return;
 
+    to_add_files_mutex.lock();
+    if (to_add_files.find(file) != to_add_files.end())
+    {
+        delete to_add_files[file];
+        to_add_files.erase(file);
+    }
+    to_add_files_mutex.unlock();
+
     to_delete_files_mutex.lock();
+    delete to_delete_files[file];
     to_delete_files[file] = fr;
     to_delete_files_mutex.unlock();
-    wake_up();
-}
-
-//---------------------------------------------------------------------------
-void WorkerFiles::remove_all_files_registered()
-{
-    std::string file;
-    FileRegistered *fr = NULL;
-
-    working_files_mutex.lock();
-    std::map<std::string, FileRegistered*>::iterator it = working_files.begin();
-    for (; it != working_files.end(); ++it)
-    {
-        if (!it->second)
-            continue;
-
-        fr = it->second;
-        file = it->first;
-        it->second = NULL;
-
-        to_delete_files_mutex.lock();
-        to_delete_files[file] = fr;
-        to_delete_files_mutex.unlock();
-    }
-    working_files.clear();
-    working_files_mutex.unlock();
     wake_up();
 }
 

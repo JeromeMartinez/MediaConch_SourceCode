@@ -326,7 +326,7 @@ void MainWindow::remove_file_to_list(long file_id)
 //---------------------------------------------------------------------------
 void MainWindow::remove_all_files_to_list()
 {
-    workerfiles.remove_all_files_registered();
+    workerfiles.clear_files();
 }
 
 //---------------------------------------------------------------------------
