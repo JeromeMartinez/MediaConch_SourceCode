@@ -11,6 +11,7 @@
 #include <QStringList>
 #include <QFileInfo>
 #include <QString>
+#include <atomic>
 #include <map>
 #include <list>
 
@@ -158,6 +159,7 @@ public:
     int                         policy_export(int pos, QString& err);
     int                         policy_export_data(const QString& policy, const QString& p_name, QString& err);
     int                         clear_policies(QString& err);
+    int                         get_policies_version();
     size_t                      get_policies_count(QString& err) const;
     long                        xslt_policy_create_from_file(long file_id, QString& err);
     int                         xslt_policy_rule_create(int policy_id, QString& err);
@@ -226,6 +228,7 @@ private:
     static const std::string      version;
     MediaConchLib                 MCL;
     std::vector<QString>          displays_list;
+    std::atomic<int>              policies_version;
     WorkerFiles                   workerfiles;
     UiSettings                    uisettings;
     Run_View                      current_view;

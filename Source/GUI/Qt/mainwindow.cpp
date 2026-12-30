@@ -68,6 +68,7 @@ MainWindow::MainWindow(QWidget *parent) :
     web_view(NULL),
     ui(new Ui::MainWindow),
     db(NULL),
+    policies_version(1),
     workerfiles(this),
     user(-1)
 {
@@ -1025,6 +1026,7 @@ int MainWindow::xslt_policy_create(int parent_id, QString& err)
 {
     std::string error;
     int ret = MCL.xslt_policy_create(user, error, "and", parent_id);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1035,6 +1037,7 @@ int MainWindow::policy_duplicate(int id, int dst_policy_id, QString& err)
 {
     std::string error;
     int ret = MCL.policy_duplicate(user, id, dst_policy_id, NULL, false, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1045,6 +1048,7 @@ int MainWindow::policy_move(int id, int dst_policy_id, QString& err)
 {
     std::string error;
     int ret = MCL.policy_move(user, id, dst_policy_id, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1056,6 +1060,7 @@ int MainWindow::policy_change_info(int id, const std::string& name, const std::s
 {
     std::string error;
     int ret = MCL.policy_change_info(user, id, name, description, tags, level, license, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1066,6 +1071,7 @@ int MainWindow::policy_change_type(int id, const std::string& type, QString& err
 {
     std::string error;
     int ret = MCL.policy_change_type(user, id, type, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1076,6 +1082,7 @@ int MainWindow::policy_change_is_public(int id, bool is_public, QString& err)
 {
     std::string error;
     int ret = MCL.policy_change_is_public(user, id, is_public, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1086,6 +1093,7 @@ int MainWindow::xslt_policy_rule_create(int policy_id, QString& err)
 {
     std::string error;
     int ret = MCL.xslt_policy_rule_create(user, policy_id, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1106,6 +1114,7 @@ int MainWindow::xslt_policy_rule_edit(int policy_id, int rule_id, const XsltPoli
 {
     std::string error;
     int ret = MCL.xslt_policy_rule_edit(user, policy_id, rule_id, rule, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1116,6 +1125,7 @@ int MainWindow::xslt_policy_rule_duplicate(int policy_id, int rule_id, int dst_p
 {
     std::string error;
     int ret = MCL.xslt_policy_rule_duplicate(user, policy_id, rule_id, dst_policy_id, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1126,6 +1136,7 @@ int MainWindow::xslt_policy_rule_move(int policy_id, int rule_id, int dst_policy
 {
     std::string error;
     int ret = MCL.xslt_policy_rule_move(user, policy_id, rule_id, dst_policy_id, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1136,6 +1147,7 @@ int MainWindow::xslt_policy_rule_delete(int policy_id, int rule_id, QString& err
 {
     std::string error;
     int ret = MCL.xslt_policy_rule_delete(user, policy_id, rule_id, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1157,6 +1169,7 @@ int MainWindow::policy_remove(int id, QString& err)
 {
     std::string error;
     int ret = MCL.policy_remove(user, id, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
@@ -1254,9 +1267,18 @@ int MainWindow::clear_policies(QString& err)
 {
     std::string error;
     int ret = MCL.policy_clear_policies(user, error);
+    ++policies_version;
     if (ret < 0)
         err = QString().fromUtf8(error.c_str(), error.size());
     return ret;
+}
+
+//---------------------------------------------------------------------------
+// It changes each time a policy is modified, 0 if unknown
+int MainWindow::get_policies_version()
+{
+    // The policies of a daemon can be modified by others
+    return is_using_daemon() ? 0 : policies_version.load();
 }
 
 //---------------------------------------------------------------------------

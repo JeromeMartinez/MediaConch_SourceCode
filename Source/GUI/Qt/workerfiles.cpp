@@ -91,6 +91,7 @@ static FileRegistered* new_request(const FileRegistered& old, int policy)
         fr->policy_valid = false;
         fr->policy_has_info = false;
         fr->policy_has_warning = false;
+        fr->policies_version = 0;
     }
     return fr;
 }
@@ -472,7 +473,16 @@ int WorkerFiles::update_policy_of_file_registered_from_file(long file_id, long p
         return -1;
     }
 
+    // The result is already known if the policies were not modified since the last check
+    const int policies_version = mainwindow->get_policies_version();
+    if (fr->analyzed && fr->policy == policy && policies_version && fr->policies_version == policies_version)
+    {
+        working_files_mutex.unlock();
+        return 0;
+    }
+
     fr->policy = policy;
+    fr->policies_version = 0;
 
     bool policy_valid = false, policy_has_info = false, policy_has_warning =false;
     if (!fr->analyzed)
@@ -511,6 +521,7 @@ int WorkerFiles::update_policy_of_file_registered_from_file(long file_id, long p
     working_files[file]->policy_valid = policy_valid;
     working_files[file]->policy_has_info = policy_has_info;
     working_files[file]->policy_has_warning = policy_has_warning;
+    working_files[file]->policies_version = policies_version;
     FileRegistered tmp = *working_files[file];
     working_files_mutex.unlock();
 
@@ -706,6 +717,7 @@ bool WorkerFiles::update_unfinished_files()
             if (fr->policy >= 0)
             {
                 policies_ids.push_back(fr->policy);
+                const int policies_version = mainwindow->get_policies_version(); // Before the check, a policy may be modified during it
 
                 if (mainwindow->validate(MediaConchLib::report_Max, files[i],
                     policies_ids, policies_contents, options, res, err) < 0)
@@ -715,6 +727,7 @@ bool WorkerFiles::update_unfinished_files()
                     fr->policy_valid = res[0]->valid;
                     fr->policy_has_info = res[0]->has_info;
                     fr->policy_has_warning = res[0]->has_warning;
+                    fr->policies_version = policies_version;
                 }
                 for (size_t j = 0; j < res.size(); ++j)
                     delete res[j];

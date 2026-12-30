@@ -28,7 +28,8 @@ class FileRegistered
 public:
     FileRegistered() : analyze_percent(0), file_id(-1), policy(-1), display(-1), verbosity(-1), report_kind(0), mil_version(0),
         analyzed(false), implementation_valid(false), implementation_has_info(false), implementation_has_warning(false),
-        policy_valid(false), policy_has_info(false), policy_has_warning(false), create_policy(false), need_update(true)
+        policy_valid(false), policy_has_info(false), policy_has_warning(false), create_policy(false), need_update(true),
+        policies_version(0)
     {
     }
 
@@ -56,6 +57,7 @@ public:
         this->report_kind = f.report_kind;
         this->mil_version = f.mil_version;
         this->need_update = f.need_update;
+        this->policies_version = f.policies_version;
 
         for (size_t x = 0; x < f.generated_id.size(); ++x)
             this->generated_id.push_back(f.generated_id[x]);
@@ -92,6 +94,7 @@ public:
     bool                      policy_has_warning;
     bool                      create_policy;
     bool                      need_update;
+    int                       policies_version; // Version of the policies when the policy was checked, 0 if not checked
 };
 
 }
