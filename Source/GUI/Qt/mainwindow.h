@@ -31,17 +31,23 @@ class QLineEdit;
 
 namespace MediaConch {
 
+#if defined(WEB_MACHINE_NONE)
+class NativeUi;
+#else
 class SettingsWindow;
 class CheckerWindow;
 class PoliciesWindow;
 class PublicPoliciesWindow;
 class DisplayWindow;
 class DatabaseWindow;
+#endif
 class VerbositySpinbox;
 class PolicyCombobox;
 class DisplayCombobox;
 class FileRegistered;
+#if !defined(WEB_MACHINE_NONE)
 class WebView;
+#endif
 
 class MainWindow : public QMainWindow
 {
@@ -138,8 +144,10 @@ public:
 
     void                        add_policy_to_list(const QString& policy);
     void                        clear_policy_list();
+#if !defined(WEB_MACHINE_NONE)
     void                        add_xslt_display(const QString& display_xslt);
     void                        remove_xslt_display();
+#endif
     int                         policy_import(const QString& file, QString& err);
     int                         policy_import_data(const QString& data, QString& err);
     int                         xslt_policy_create(int parent_id, QString& err);
@@ -191,6 +199,9 @@ public:
     std::string                 get_filename_from_registered_file_id(long file_id);
 
     void                        create_policy_from_file(const FileRegistered* file);
+#if defined(WEB_MACHINE_NONE)
+    void                        open_paths(const QStringList& paths);
+#endif
 
     int                         get_ui_database_path(std::string& path);
     void                        get_version(std::string& version);
@@ -198,14 +209,17 @@ public:
     int                         get_policies(const std::string&, MediaConchLib::Get_Policies&, QString& err);
     QString                     get_local_folder() const;
     void                        get_registered_files(std::map<std::string, FileRegistered*>& files);
+    void                        get_unfinished_files(std::vector<std::string>& files);
 
     void                        checker_list(std::vector<long>& files, QString& error);
 
     // Display related
     std::vector<QString>&       get_displays();
+#if !defined(WEB_MACHINE_NONE)
     int                         display_add_file(const QString& name, const QString& filename);
     void                        display_export_id(const QString& name);
     void                        display_delete_id(const QString& name);
+#endif
     int                         get_display_index_by_filename(const std::string& filename);
 
     UiSettings&                 get_settings();
@@ -214,7 +228,9 @@ public:
     const std::list<Policies::validatorType>* providePolicyExistingValidator() const { return &Policies::existing_validator; }
     const std::list<std::string>* providePolicyExistingXsltOperator() const { return &Policies::existing_xsltOperator; }
 
+#if !defined(WEB_MACHINE_NONE)
     WebView*                      web_view;
+#endif
 
 private:
     Ui::MainWindow *ui;
@@ -233,15 +249,20 @@ private:
 
     // Visual elements
     QVBoxLayout*                Layout;
+#if defined(WEB_MACHINE_NONE)
+    NativeUi*                   native_ui;
+#else
     CheckerWindow*              checkerView;
     PoliciesWindow*             policiesView;
     PublicPoliciesWindow*       publicPoliciesView;
     DisplayWindow*              displayView;
     DatabaseWindow*             databaseView;
     SettingsWindow*             settingsView;
+#endif
 
     void                        create_and_configure_ui_database();
     int                         clearVisualElements();
+#if !defined(WEB_MACHINE_NONE)
     void                        clearPoliciesElements();
     void                        clearPublicPoliciesElements();
     void                        createCheckerView();
@@ -250,6 +271,7 @@ private:
     void                        createDisplayView();
     void                        createDatabaseView();
     void                        createSettingsView();
+#endif
 
     void                        fill_display_used(int *policy_i,
                                                   std::string& display_name, std::string& display_content,
@@ -267,9 +289,11 @@ Q_SIGNALS:
     void status_bar_clear_message();
     void status_bar_show_message(const QString& message, int timeout);
     void execute_javascript(const QString& script);
+    void policy_created_from_file(int id); // Emitted from the worker thread
 
 private Q_SLOTS:
     void on_actionOpen_triggered();
+    void on_actionCloseAll_triggered();
     void on_actionChooseSchema_triggered();
 
 public Q_SLOTS:
@@ -288,8 +312,10 @@ public Q_SLOTS:
     void on_actionDataFormat_triggered();
 
     bool close();
+#if !defined(WEB_MACHINE_NONE)
     void loadFinished_Custom(bool ok);
     void loadProgress_Custom(int progress);
+#endif
 };
 
 }

@@ -6,15 +6,19 @@
 
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#if defined(WEB_MACHINE_NONE)
+#include "Native/NativeUi.h"
+#else
 #include "settingswindow.h"
 #include "checkerwindow.h"
 #include "policieswindow.h"
 #include "publicpolicieswindow.h"
 #include "displaywindow.h"
 #include "databasewindow.h"
-#include "helpwindow.h"
 #include "WebView.h"
 #include "WebPage.h"
+#endif
+#include "helpwindow.h"
 #include "Common/Version.h"
 #include "Common/Reports.h"
 #include "Common/generated/ImplementationReportDisplayHtmlXsl.h"
@@ -48,6 +52,7 @@
 #include <QScreen>
 #include <QStandardPaths>
 #include <QFontDatabase>
+#include <QSettings>
 #include <sstream>
 
 namespace MediaConch {
@@ -65,7 +70,9 @@ const std::string MainWindow::version = MEDIACONCH_VERSION;
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
+#if !defined(WEB_MACHINE_NONE)
     web_view(NULL),
+#endif
     ui(new Ui::MainWindow),
     db(NULL),
     workerfiles(this),
@@ -122,12 +129,16 @@ MainWindow::MainWindow(QWidget *parent) :
     Layout=(QVBoxLayout*)ui->centralWidget->layout();
     Layout->setContentsMargins(0, 0, 0, 0);
     Layout->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+#if defined(WEB_MACHINE_NONE)
+    native_ui = NULL;
+#else
     checkerView=NULL;
     policiesView = NULL;
     publicPoliciesView = NULL;
     displayView = NULL;
     databaseView = NULL;
     settingsView = NULL;
+#endif
 
     // Window
     setWindowIcon(QIcon(":/icon/icon.png"));
@@ -141,6 +152,9 @@ MainWindow::MainWindow(QWidget *parent) :
     move(left, 70);
     resize(width-140, QGuiApplication::primaryScreen()->geometry().height()-140);
     setAcceptDrops(false);
+#if defined(WEB_MACHINE_NONE)
+    restoreGeometry(QSettings("MediaArea", "MediaConch").value("geometry").toByteArray());
+#endif
 
     // Status bar
     statusBar()->show();
@@ -154,6 +168,15 @@ MainWindow::MainWindow(QWidget *parent) :
     workerfiles.fill_registered_files_from_db();
     workerfiles.start();
 
+#if defined(WEB_MACHINE_NONE)
+    // Default
+    add_default_displays();
+    native_ui = new NativeUi(this, ToolGroup->actions());
+    Layout->setAlignment(Qt::Alignment());
+    Layout->addWidget(native_ui);
+    connect(this, SIGNAL(policy_created_from_file(int)), native_ui, SLOT(policy_created(int)), Qt::QueuedConnection);
+    on_actionChecker_triggered();
+#else
     // WebView
     web_view = new WebView(this);
     WebPage* page = new WebPage(this, web_view);
@@ -171,6 +194,7 @@ MainWindow::MainWindow(QWidget *parent) :
     // Default
     add_default_displays();
     on_actionChecker_triggered();
+#endif
 }
 
 MainWindow::~MainWindow()
@@ -180,6 +204,7 @@ MainWindow::~MainWindow()
     delete ui;
     clearVisualElements();
 
+#if !defined(WEB_MACHINE_NONE)
     if (web_view)
     {
         remove_widget_from_layout(web_view);
@@ -192,6 +217,7 @@ MainWindow::~MainWindow()
         delete web_view;
         web_view = NULL;
     }
+#endif
 }
 
 //***************************************************************************
@@ -220,6 +246,14 @@ bool MainWindow::close()
 //---------------------------------------------------------------------------
 void MainWindow::closeEvent(QCloseEvent *event)
 {
+#if defined(WEB_MACHINE_NONE)
+    if (native_ui && !native_ui->can_close())
+    {
+        event->ignore();
+        return;
+    }
+    QSettings("MediaArea", "MediaConch").setValue("geometry", saveGeometry());
+#endif
     clearVisualElements();
     QWidget::closeEvent(event);
 }
@@ -368,6 +402,11 @@ int MainWindow::analyze_force_file_to_list(long id, std::string& err)
 //---------------------------------------------------------------------------
 void MainWindow::Run()
 {
+#if defined(WEB_MACHINE_NONE)
+    if (current_view == RUN_POLICIES_VIEW || current_view == RUN_PUBLIC_POLICIES_VIEW)
+        MCL.reset_daemon_client();
+    native_ui->show_view(current_view);
+#else
     switch (current_view)
     {
         case RUN_CHECKER_VIEW:
@@ -392,12 +431,19 @@ void MainWindow::Run()
             createCheckerView();
             break;
     }
+#endif
 }
 
 //---------------------------------------------------------------------------
 void MainWindow::get_registered_files(std::map<std::string, FileRegistered*>& files)
 {
     workerfiles.get_registered_files(files);
+}
+
+//---------------------------------------------------------------------------
+void MainWindow::get_unfinished_files(std::vector<std::string>& files)
+{
+    workerfiles.get_unfinished_files(files);
 }
 
 //---------------------------------------------------------------------------
@@ -458,6 +504,19 @@ long MainWindow::xslt_policy_create_from_file(long file_id, QString& err)
     return pos;
 }
 
+#if defined(WEB_MACHINE_NONE)
+//---------------------------------------------------------------------------
+void MainWindow::open_paths(const QStringList& paths)
+{
+    QStringList files;
+    for (int i = 0; i < paths.size(); ++i)
+        if (QFileInfo(paths[i]).exists())
+            files << QFileInfo(paths[i]).absoluteFilePath();
+    if (!files.isEmpty())
+        native_ui->add_files(files);
+}
+#endif
+
 //---------------------------------------------------------------------------
 void MainWindow::create_policy_from_file(const FileRegistered* file)
 {
@@ -469,11 +528,20 @@ void MainWindow::create_policy_from_file(const FileRegistered* file)
     if ((id = MCL.xslt_policy_create_from_file(user, file->file_id, error)) < 0)
         set_str_msg_to_status_bar(error);
 
+#if defined(WEB_MACHINE_NONE)
+    if (id >= 0)
+    {
+        QString err;
+        policy_save(id, err);
+        Q_EMIT policy_created_from_file(id);
+    }
+#else
     if (policiesView)
     {
         QString script = QString("policyTreeAjax.policyCreateFromFileCallback(%1);").arg(id);
         Q_EMIT execute_javascript(script);
     }
+#endif
 }
 
 //---------------------------------------------------------------------------
@@ -499,6 +567,7 @@ void MainWindow::add_default_displays()
     }
 }
 
+#if !defined(WEB_MACHINE_NONE)
 //---------------------------------------------------------------------------
 void MainWindow::add_xslt_display(const QString& display_xslt)
 {
@@ -512,6 +581,7 @@ void MainWindow::remove_xslt_display()
     if (checkerView)
         checkerView->reset_display_xslt();
 }
+#endif
 
 //---------------------------------------------------------------------------
 void MainWindow::clear_file_list()
@@ -525,6 +595,7 @@ std::vector<QString>& MainWindow::get_displays()
     return displays_list;
 }
 
+#if !defined(WEB_MACHINE_NONE)
 //---------------------------------------------------------------------------
 int MainWindow::display_add_file(const QString& name, const QString& filename)
 {
@@ -551,6 +622,7 @@ void MainWindow::display_delete_id(const QString& name)
 
     displayView->delete_file(name);
 }
+#endif
 
 //---------------------------------------------------------------------------
 int MainWindow::get_display_index_by_filename(const std::string& filename)
@@ -593,6 +665,10 @@ int MainWindow::get_fields_for_type(const std::string& type, std::vector<std::st
 //---------------------------------------------------------------------------
 void MainWindow::on_actionOpen_triggered()
 {
+#if defined(WEB_MACHINE_NONE)
+    on_actionChecker_triggered();
+    native_ui->open_files();
+#else
     QStringList list = QFileDialog::getOpenFileNames(this, "Open file", "", "Video files (*.avi *.mkv *.mov *.mxf *.mp4);;All (*.*)", 0, QFileDialog::Option(0));
     if (list.empty())
         return;
@@ -604,6 +680,19 @@ void MainWindow::on_actionOpen_triggered()
         return;
 
     checkerView->change_local_files(list);
+#endif
+}
+
+//---------------------------------------------------------------------------
+void MainWindow::on_actionCloseAll_triggered()
+{
+#if defined(WEB_MACHINE_NONE)
+    native_ui->close_all_files();
+#else
+    clear_file_list();
+    if (current_view == RUN_CHECKER_VIEW)
+        Run();
+#endif
 }
 
 //---------------------------------------------------------------------------
@@ -680,7 +769,8 @@ void MainWindow::on_actionChooseSchema_triggered()
         return;
 
     QString err;
-    if (policy_import(file, err) < 0)
+    int id = policy_import(file, err);
+    if (id < 0 || policy_save(id, err) < 0)
         set_msg_to_status_bar(err);
 
     if (!ui->actionPolicies->isChecked())
@@ -689,6 +779,7 @@ void MainWindow::on_actionChooseSchema_triggered()
     Run();
 }
 
+#if !defined(WEB_MACHINE_NONE)
 //---------------------------------------------------------------------------
 void MainWindow::loadFinished_Custom(bool ok)
 {
@@ -720,6 +811,7 @@ void MainWindow::loadProgress_Custom(int progress)
     else
         set_msg_to_status_bar(QString::number(progress) + "%");
 }
+#endif
 
 //***************************************************************************
 // Help
@@ -760,6 +852,7 @@ void MainWindow::on_actionDataFormat_triggered()
 //---------------------------------------------------------------------------
 int MainWindow::clearVisualElements()
 {
+#if !defined(WEB_MACHINE_NONE)
     if (checkerView)
     {
         delete checkerView;
@@ -795,10 +888,12 @@ int MainWindow::clearVisualElements()
         delete settingsView;
         settingsView = NULL;
     }
+#endif
 
     return 0;
 }
 
+#if !defined(WEB_MACHINE_NONE)
 //---------------------------------------------------------------------------
 void MainWindow::createCheckerView()
 {
@@ -862,6 +957,7 @@ void MainWindow::createSettingsView()
     settingsView = new SettingsWindow(this);
     settingsView->display_settings();
 }
+#endif
 
 //---------------------------------------------------------------------------
 void MainWindow::set_msg_to_status_bar(const QString& message)
@@ -887,6 +983,9 @@ void MainWindow::clear_msg_in_status_bar()
 //---------------------------------------------------------------------------
 void MainWindow::drag_and_drop_files_action(const QStringList& files)
 {
+#if defined(WEB_MACHINE_NONE)
+    native_ui->add_files(files);
+#else
     if (checkerView)
         checkerView->change_local_files(files);
 
@@ -910,6 +1009,7 @@ void MainWindow::drag_and_drop_files_action(const QStringList& files)
     {
         //nothing to do
     }
+#endif
 }
 
 //***************************************************************************

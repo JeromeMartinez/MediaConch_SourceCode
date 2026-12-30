@@ -144,6 +144,14 @@ void WorkerFiles::get_registered_files(std::map<std::string, FileRegistered*>& f
 }
 
 //---------------------------------------------------------------------------
+void WorkerFiles::get_unfinished_files(std::vector<std::string>& files)
+{
+    unfinished_files_mutex.lock();
+    files = unfinished_files;
+    unfinished_files_mutex.unlock();
+}
+
+//---------------------------------------------------------------------------
 int WorkerFiles::add_file_to_list(const std::string& file, const std::string& path,
                                   int policy, int display, int verbosity, bool fixer,
                                   bool force, bool create_policy, const std::vector<std::string>& options, std::string& err)
@@ -663,6 +671,7 @@ void WorkerFiles::update_unfinished_files()
             fr->implementation_valid = res[0]->valid;
             fr->implementation_has_info = res[0]->has_info;
             fr->implementation_has_warning = res[0]->has_warning;
+            fr->implementation_has_checks = res[0]->has_checks;
 
             for (size_t j = 0; j < res.size(); ++j)
                 delete res[j];

@@ -15,7 +15,7 @@
 #undef WEB_MACHINE_KIT
 #endif
 
-#if !defined(WEB_MACHINE_ENGINE) && !defined(WEB_MACHINE_KIT)
+#if !defined(WEB_MACHINE_ENGINE) && !defined(WEB_MACHINE_KIT) && !defined(WEB_MACHINE_NONE)
 #if (QT_VERSION >= 0x050600)
 #define WEB_MACHINE_ENGINE
 #else

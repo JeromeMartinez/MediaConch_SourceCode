@@ -14,6 +14,9 @@ contains(USE_WEBKIT, yes|1) {
 contains(USE_WEBENGINE, yes|1) {
     WEB_MACHINE = webengine
 }
+contains(NO_WEBENGINE, yes|1) {
+    WEB_MACHINE = none
+}
 
 !defined(packagesExist, test) {
     defineTest(packagesExist) {
@@ -73,23 +76,13 @@ SOURCES          += ../../Source/Common/MediaConchLib.cpp \
                     ../../Source/IMSC1/IMSC1Plugin.cpp \
                     ../../Source/ThirdParty/tfsxml/tfsxml_wrapper.cpp \
                     ../../Source/GUI/Qt/main.cpp \
-                    ../../Source/GUI/Qt/commonwebwindow.cpp \
                     ../../Source/GUI/Qt/helpwindow.cpp \
                     ../../Source/GUI/Qt/mainwindow.cpp \
-                    ../../Source/GUI/Qt/settingswindow.cpp \
-                    ../../Source/GUI/Qt/displaywindow.cpp \
-                    ../../Source/GUI/Qt/databasewindow.cpp \
-                    ../../Source/GUI/Qt/checkerwindow.cpp \
-                    ../../Source/GUI/Qt/resulttable.cpp \
-                    ../../Source/GUI/Qt/policieswindow.cpp \
-                    ../../Source/GUI/Qt/WebCommonPage.cpp \
-                    ../../Source/GUI/Qt/progressbar.cpp \
                     ../../Source/GUI/Qt/workerfiles.cpp \
                     ../../Source/GUI/Qt/DatabaseUi.cpp \
                     ../../Source/GUI/Qt/NoDatabaseUi.cpp \
                     ../../Source/GUI/Qt/SQLLiteUi.cpp \
-                    ../../Source/GUI/Qt/uisettings.cpp \
-                    ../../Source/GUI/Qt/publicpolicieswindow.cpp
+                    ../../Source/GUI/Qt/uisettings.cpp
 
 HEADERS          += ../../Source/Common/MediaConchLib.h \
                     ../../Source/Common/Core.h \
@@ -163,29 +156,73 @@ HEADERS          += ../../Source/Common/MediaConchLib.h \
                     ../../Source/Checker/Path.h \
                     ../../Source/IMSC1/IMSC1Plugin.h \
                     ../../Source/ThirdParty/tfsxml/tfsxml.h \
-                    ../../Source/GUI/Qt/commonwebwindow.h \
                     ../../Source/GUI/Qt/helpwindow.h \
-                    ../../Source/GUI/Qt/WebPage.h \
-                    ../../Source/GUI/Qt/WebCommonPage.h \
-                    ../../Source/GUI/Qt/WebView.h \
                     ../../Source/GUI/Qt/mainwindow.h \
-                    ../../Source/GUI/Qt/settingswindow.h \
-                    ../../Source/GUI/Qt/checkerwindow.h \
-                    ../../Source/GUI/Qt/resulttable.h \
-                    ../../Source/GUI/Qt/displaywindow.h \
-                    ../../Source/GUI/Qt/databasewindow.h \
-                    ../../Source/GUI/Qt/policieswindow.h \
-                    ../../Source/GUI/Qt/progressbar.h \
                     ../../Source/GUI/Qt/workerfiles.h \
                     ../../Source/GUI/Qt/DatabaseUi.h \
                     ../../Source/GUI/Qt/NoDatabaseUi.h \
                     ../../Source/GUI/Qt/SQLLiteUi.h \
-                    ../../Source/GUI/Qt/uisettings.h \
-                    ../../Source/GUI/Qt/publicpolicieswindow.h
+                    ../../Source/GUI/Qt/uisettings.h
 
-FORMS            += ../../Source/GUI/Qt/mainwindow.ui \
-                    ../../Source/GUI/Qt/progressbar.ui
+FORMS            += ../../Source/GUI/Qt/mainwindow.ui
 
+equals(WEB_MACHINE, none) {
+    message("GUI         : native widgets (no web engine)")
+    QT += network
+    SOURCES += ../../Source/GUI/Qt/Native/NativeCommon.cpp \
+               ../../Source/GUI/Qt/Native/DataTreeModel.cpp \
+               ../../Source/GUI/Qt/Native/ReportView.cpp \
+               ../../Source/GUI/Qt/Native/FilesModel.cpp \
+               ../../Source/GUI/Qt/Native/CheckerPage.cpp \
+               ../../Source/GUI/Qt/Native/PolicyForms.cpp \
+               ../../Source/GUI/Qt/Native/PoliciesPage.cpp \
+               ../../Source/GUI/Qt/Native/OnlineClient.cpp \
+               ../../Source/GUI/Qt/Native/PublicPoliciesPage.cpp \
+               ../../Source/GUI/Qt/Native/DisplayPage.cpp \
+               ../../Source/GUI/Qt/Native/DatabasePage.cpp \
+               ../../Source/GUI/Qt/Native/SettingsPage.cpp \
+               ../../Source/GUI/Qt/Native/NativeUi.cpp
+    HEADERS += ../../Source/GUI/Qt/Native/NativeCommon.h \
+               ../../Source/GUI/Qt/Native/DataTreeModel.h \
+               ../../Source/GUI/Qt/Native/ReportView.h \
+               ../../Source/GUI/Qt/Native/FilesModel.h \
+               ../../Source/GUI/Qt/Native/CheckerPage.h \
+               ../../Source/GUI/Qt/Native/PolicyForms.h \
+               ../../Source/GUI/Qt/Native/PoliciesPage.h \
+               ../../Source/GUI/Qt/Native/OnlineClient.h \
+               ../../Source/GUI/Qt/Native/PublicPoliciesPage.h \
+               ../../Source/GUI/Qt/Native/DisplayPage.h \
+               ../../Source/GUI/Qt/Native/DatabasePage.h \
+               ../../Source/GUI/Qt/Native/SettingsPage.h \
+               ../../Source/GUI/Qt/Native/NativeUi.h
+    DEFINES += WEB_MACHINE_NONE
+    RESOURCES += ../../Source/Resource/ResourcesNative.qrc
+} else {
+    SOURCES += ../../Source/GUI/Qt/commonwebwindow.cpp \
+               ../../Source/GUI/Qt/settingswindow.cpp \
+               ../../Source/GUI/Qt/displaywindow.cpp \
+               ../../Source/GUI/Qt/databasewindow.cpp \
+               ../../Source/GUI/Qt/checkerwindow.cpp \
+               ../../Source/GUI/Qt/resulttable.cpp \
+               ../../Source/GUI/Qt/policieswindow.cpp \
+               ../../Source/GUI/Qt/WebCommonPage.cpp \
+               ../../Source/GUI/Qt/progressbar.cpp \
+               ../../Source/GUI/Qt/publicpolicieswindow.cpp
+    HEADERS += ../../Source/GUI/Qt/commonwebwindow.h \
+               ../../Source/GUI/Qt/WebPage.h \
+               ../../Source/GUI/Qt/WebCommonPage.h \
+               ../../Source/GUI/Qt/WebView.h \
+               ../../Source/GUI/Qt/settingswindow.h \
+               ../../Source/GUI/Qt/checkerwindow.h \
+               ../../Source/GUI/Qt/resulttable.h \
+               ../../Source/GUI/Qt/displaywindow.h \
+               ../../Source/GUI/Qt/databasewindow.h \
+               ../../Source/GUI/Qt/policieswindow.h \
+               ../../Source/GUI/Qt/progressbar.h \
+               ../../Source/GUI/Qt/publicpolicieswindow.h
+    FORMS += ../../Source/GUI/Qt/progressbar.ui
+    RESOURCES += ../../Source/Resource/Resources.qrc
+}
 
 equals(WEB_MACHINE, webengine) {
     !qtHaveModule(webenginewidgets) {
@@ -202,7 +239,7 @@ equals(WEB_MACHINE, webengine) {
     HEADERS += ../../Source/GUI/Qt/WebEnginePage.h \
                ../../Source/GUI/Qt/WebEngineView.h
     DEFINES += WEB_MACHINE_ENGINE
-} else {
+} else:equals(WEB_MACHINE, webkit) {
     QT += webkit webkitwidgets
     SOURCES += ../../Source/GUI/Qt/WebKitPage.cpp \
                ../../Source/GUI/Qt/WebKitView.cpp
@@ -376,8 +413,6 @@ win32 {
 
 unix:LIBS        += -lz
 unix:!macx:LIBS  += -ldl -lrt
-
-RESOURCES        += ../../Source/Resource/Resources.qrc
 
 OBJECTS_DIR      =  _Automated
 MOC_DIR          =  _Automated

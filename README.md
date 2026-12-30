@@ -365,6 +365,17 @@ make
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$BUILD_DIR/ZenLib/Project/GNU/Library/.libs:$BUILD_DIR/MediaInfoLib/Project/GNU/Library/.libs
 ```
 
+##### Without web engine
+
+The GUI can be built without Qt WebEngine nor Qt WebKit, only Qt Widgets and Qt Network are needed (Qt 5 or Qt 6). The pages are then native widgets:
+
+```sh
+qmake6 NO_WEBENGINE=yes
+make
+```
+
+Run `make distclean` before if you already built the GUI with a web engine in the same directory. The options above (`STATIC_LIBS=1`) can also be used.
+
 #### Launch the GUI
 
 Under Mac:

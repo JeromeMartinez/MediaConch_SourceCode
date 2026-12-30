@@ -99,6 +99,13 @@ jobs:
           cd Project/Qt
           export PATH=/usr/local/opt/qt/bin:$PATH
           make
+      - name: Build GUI (without web engine)
+        run: |
+          export PATH=/opt/homebrew/opt/qt/bin:$PATH
+          cd Project/Qt
+          make distclean
+          qmake6 NO_WEBENGINE=yes -after QMAKE_APPLE_DEVICE_ARCHS=$(uname -m)
+          make
   windows:
     strategy:
       matrix:
