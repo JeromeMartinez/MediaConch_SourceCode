@@ -74,6 +74,22 @@ static bool is_same_request(const FileRegistered& a, const FileRegistered& b)
 }
 
 //---------------------------------------------------------------------------
+// Same file with other parameters, the results of the analysis are still the right ones
+static FileRegistered* new_request(const FileRegistered& old, int policy)
+{
+    FileRegistered* fr = new FileRegistered(old);
+    fr->options.clear();
+    if (policy != old.policy)
+    {
+        fr->policy = policy;
+        fr->policy_valid = false;
+        fr->policy_has_info = false;
+        fr->policy_has_warning = false;
+    }
+    return fr;
+}
+
+//---------------------------------------------------------------------------
 FileRegistered* WorkerFiles::get_file_registered_from_file(const std::string& file)
 {
     FileRegistered* fr = NULL;
@@ -205,14 +221,17 @@ int WorkerFiles::add_file_to_list(const std::string& file, const std::string& pa
             working_files_mutex.unlock();
             return 0;
         }
-        else
-            fr = new FileRegistered;
-        if (!force)
-            fr->analyzed = working_files[full_file]->analyzed;
 
-        // Keep the old index for the same file
-        fr->index = working_files[full_file]->index;
-        fr->file_id = working_files[full_file]->file_id;
+        if (force)
+        {
+            fr = new FileRegistered;
+
+            // Keep the old index for the same file
+            fr->index = it->second->index;
+            fr->file_id = it->second->file_id;
+        }
+        else
+            fr = new_request(*it->second, policy);
     }
     else
         fr = new FileRegistered;
@@ -356,13 +375,8 @@ int WorkerFiles::add_attachment_to_list(const std::string& file, int policy, int
             working_files_mutex.unlock();
             return 0;
         }
-        else
-            fr = new FileRegistered;
-        fr->analyzed = it->second->analyzed;
 
-        // Keep the old index for the same file
-        fr->index = it->second->index;
-        fr->file_id = it->second->file_id;
+        fr = new_request(*it->second, policy);
     }
     else
         fr = new FileRegistered;
