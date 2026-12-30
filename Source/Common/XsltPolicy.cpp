@@ -618,7 +618,7 @@ int XsltPolicy::create_node_policy_child(xmlNodePtr& node, XsltPolicy *current)
             return -1;
         }
 
-        xmlNodeSetContent(new_node, (const xmlChar*)current->description.c_str());
+        xmlNodeAddContent(new_node, (const xmlChar*)current->description.c_str());
         if (!xmlAddChild(node, new_node))
         {
             error = "Cannot add child to policy children";
@@ -638,7 +638,7 @@ int XsltPolicy::create_node_policy_child(xmlNodePtr& node, XsltPolicy *current)
                 return -1;
             }
 
-            xmlNodeSetContent(new_node, (const xmlChar*)current->tags[i].c_str());
+            xmlNodeAddContent(new_node, (const xmlChar*)current->tags[i].c_str());
             if (!xmlAddChild(node, new_node))
             {
                 error = "Cannot add child to policy children";
@@ -736,7 +736,7 @@ int XsltPolicy::create_node_rule_child(xmlNodePtr& node, XsltPolicyRule *current
         xmlAddChild(node, child);
     }
     else if (current->value.size())
-        xmlNodeSetContent(node, (const xmlChar*)current->value.c_str());
+        xmlNodeAddContent(node, (const xmlChar*)current->value.c_str());
 
     return 0;
 }
