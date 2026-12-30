@@ -168,10 +168,11 @@ bool QueueElement::errored()
 //---------------------------------------------------------------------------
 double QueueElement::percent_done()
 {
-    if (!MI)
-        return (double)0;
-
-    size_t state = MI->State_Get();
+    size_t state = 0;
+    MI_CS.Enter();
+    if (MI)
+        state = MI->State_Get();
+    MI_CS.Leave();
     return (double)state / 100;
 }
 

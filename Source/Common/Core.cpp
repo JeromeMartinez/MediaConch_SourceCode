@@ -420,7 +420,10 @@ long Core::checker_analyze(int user, const std::string& file, bool& registered,
 
     if (id >= 0 && analyzed && mil_analyze) // check report's library version
     {
-        if (get_db()->version_registered(user, id, err) != mil_version())
+        db_mutex.Enter();
+        unsigned long long version = get_db()->version_registered(user, id, err);
+        db_mutex.Leave();
+        if (version != mil_version())
             force_analyze = true;
     }
 

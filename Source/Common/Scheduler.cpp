@@ -74,9 +74,12 @@ namespace MediaConch {
     {
         static int index = 0;
 
-        queue->add_element(PRIORITY_NONE, index++, user, filename, file_id, options, plugins, mil_analyze, alias);
+        CS.Enter();
+        int id = index++;
+        queue->add_element(PRIORITY_NONE, id, user, filename, file_id, options, plugins, mil_analyze, alias);
+        CS.Leave();
         run_element();
-        return index - 1;
+        return id;
     }
 
     //---------------------------------------------------------------------------
