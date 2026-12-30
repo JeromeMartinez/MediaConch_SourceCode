@@ -236,6 +236,7 @@ int WorkerFiles::add_file_to_list(const std::string& file, const std::string& pa
     {
         to_update_files_mutex.lock();
         to_update_files[full_file] = new FileRegistered(*fr);
+        to_update_files[full_file]->create_policy = false; // Done when the analysis is finished
         to_update_files_mutex.unlock();
     }
 
@@ -743,7 +744,13 @@ void WorkerFiles::update_unfinished_files()
             vec.push_back(files[i]);
         }
 
+        // The policy is created from the file only once, when the analysis is finished
         FileRegistered* to_update = new FileRegistered(*fr);
+        if (fr->analyzed)
+            fr->create_policy = false;
+        else
+            to_update->create_policy = false;
+
         working_files_mutex.lock();
         std::map<std::string, FileRegistered*>::iterator it = working_files.find(files[i]);
         if (it != working_files.end() && it->second && is_same_request(FileRegistered(*it->second), request))
