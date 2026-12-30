@@ -84,6 +84,7 @@ public:
     void                        set_str_msg_to_status_bar(const std::string& message);
     void                        clear_msg_in_status_bar();
     void                        drag_and_drop_files_action(const QStringList& files);
+    bool                        is_using_daemon();
     bool                        mil_has_curl_enabled();
     unsigned long long          mil_version();
 

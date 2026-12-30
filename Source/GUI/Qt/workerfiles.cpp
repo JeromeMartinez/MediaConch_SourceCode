@@ -17,25 +17,28 @@
 
 namespace MediaConch {
 
+// Time between 2 checks of the files being analyzed, in milliseconds
+static const int check_delay_min = 50;
+static const int check_delay_max = 500;
+static const int check_delay_daemon = 1000;
+
 //***************************************************************************
 // Constructor / Desructor
 //***************************************************************************
 
 //---------------------------------------------------------------------------
-WorkerFiles::WorkerFiles(MainWindow* m) : QThread(), mainwindow(m), db(NULL), timer(NULL),
+WorkerFiles::WorkerFiles(MainWindow* m) : QThread(), mainwindow(m), db(NULL), timer(new QTimer),
                                           file_index(0)
 {
+    timer->setSingleShot(true);
+    timer->moveToThread(this);
+    connect(timer, SIGNAL(timeout()), this, SLOT(update_files_registered()), Qt::DirectConnection);
 }
 
 //---------------------------------------------------------------------------
 WorkerFiles::~WorkerFiles()
 {
-    if (timer)
-    {
-        timer->stop();
-        delete timer;
-        timer = NULL;
-    }
+    delete timer;
 }
 
 //---------------------------------------------------------------------------
@@ -47,18 +50,21 @@ void WorkerFiles::set_database(DatabaseUi* database)
 //---------------------------------------------------------------------------
 void WorkerFiles::run()
 {
-    timer = new QTimer(0);
-    timer->moveToThread(this);
-    timer->setSingleShot(true);
-    connect(timer, SIGNAL(timeout()), this, SLOT(update_files_registered()), Qt::DirectConnection);
-    timer->start(1000); //TODO
+    timer->start(check_delay_min);
     exec();
-    if (timer)
+    timer->stop();
+}
+
+//---------------------------------------------------------------------------
+// To be called after each change, the thread is sleeping if there is no file being analyzed
+void WorkerFiles::wake_up()
+{
+    // In the thread of the timer. A sooner check is not postponed, else there is no check while a lot of files are added
+    QTimer::singleShot(0, timer, [this]()
     {
-        timer->stop();
-        delete timer;
-        timer = NULL;
-    }
+        if (!timer->isActive() || timer->interval() > check_delay_min)
+            timer->start(check_delay_min);
+    });
 }
 
 //***************************************************************************
@@ -424,6 +430,7 @@ void WorkerFiles::add_unfinished_file(const std::string& file)
     unfinished_files_mutex.lock();
     unfinished_files.push_back(file);
     unfinished_files_mutex.unlock();
+    wake_up();
 }
 
 //---------------------------------------------------------------------------
@@ -496,6 +503,7 @@ int WorkerFiles::update_policy_of_file_registered_from_file(long file_id, long p
     to_update_files_mutex.lock();
     to_update_files[file] = new FileRegistered(tmp);
     to_update_files_mutex.unlock();
+    wake_up();
     return 0;
 }
 
@@ -520,22 +528,24 @@ void WorkerFiles::clear_files()
 //---------------------------------------------------------------------------
 void WorkerFiles::update_files_registered()
 {
-    if (timer)
-    {
-        delete timer;
-        timer = NULL;
-    }
-
-    update_unfinished_files();
+    const bool is_finished = update_unfinished_files();
     update_add_files_registered();
     update_delete_files_registered();
     update_update_files_registered();
 
-    timer = new QTimer(0);
-    timer->moveToThread(this);
-    timer->setSingleShot(true);
-    connect(timer, SIGNAL(timeout()), this, SLOT(update_files_registered()), Qt::DirectConnection);
-    timer->start(1000); //TODO
+    unfinished_files_mutex.lock();
+    const bool is_waiting = !unfinished_files.empty();
+    unfinished_files_mutex.unlock();
+    if (!is_waiting)
+        return;
+
+    // Less and less often if nothing is finished, so the result of a short analysis is quickly available
+    if (mainwindow->is_using_daemon())
+        timer->start(check_delay_daemon);
+    else if (is_finished)
+        timer->start(0);
+    else
+        timer->start(qBound(check_delay_min, timer->interval() * 2, check_delay_max));
 }
 
 //---------------------------------------------------------------------------
@@ -622,8 +632,10 @@ void WorkerFiles::update_delete_files_registered()
 }
 
 //---------------------------------------------------------------------------
-void WorkerFiles::update_unfinished_files()
+// True if the analysis of a file is finished
+bool WorkerFiles::update_unfinished_files()
 {
+    bool is_finished = false;
     std::string err;
 
     unfinished_files_mutex.lock();
@@ -653,8 +665,7 @@ void WorkerFiles::update_unfinished_files()
             if (st_res.tool)
                 fr->report_kind = *st_res.tool;
 
-            for (size_t x = 0; x < st_res.generated_id.size(); ++x)
-                fr->generated_id.push_back(st_res.generated_id[x]);
+            fr->generated_id = st_res.generated_id;
 
             std::vector<size_t> policies_ids;
             std::vector<std::string> policies_contents;
@@ -715,11 +726,17 @@ void WorkerFiles::update_unfinished_files()
         std::map<std::string, FileRegistered*>::iterator it = working_files.find(files[i]);
         if (it != working_files.end() && it->second && is_same_request(FileRegistered(*it->second), request))
         {
-            to_update_files_mutex.lock();
-            if (to_update_files.find(files[i]) != to_update_files.end())
-                delete to_update_files[files[i]];
-            to_update_files[files[i]] = to_update;
-            to_update_files_mutex.unlock();
+            if (fr->analyzed)
+            {
+                to_update_files_mutex.lock();
+                if (to_update_files.find(files[i]) != to_update_files.end())
+                    delete to_update_files[files[i]];
+                to_update_files[files[i]] = to_update;
+                to_update_files_mutex.unlock();
+                is_finished = true;
+            }
+            else
+                delete to_update; // The progress is not saved
 
             delete it->second;
             it->second = fr;
@@ -741,6 +758,7 @@ void WorkerFiles::update_unfinished_files()
             vec.push_back(unfinished_files[i]);
     unfinished_files = vec;
     unfinished_files_mutex.unlock();
+    return is_finished;
 }
 
 //---------------------------------------------------------------------------
@@ -772,6 +790,7 @@ void WorkerFiles::remove_file_registered_from_id(long file_id)
     to_delete_files_mutex.lock();
     to_delete_files[file] = fr;
     to_delete_files_mutex.unlock();
+    wake_up();
 }
 
 //---------------------------------------------------------------------------
@@ -797,7 +816,7 @@ void WorkerFiles::remove_all_files_registered()
     }
     working_files.clear();
     working_files_mutex.unlock();
-
+    wake_up();
 }
 
 //---------------------------------------------------------------------------
@@ -841,7 +860,9 @@ void WorkerFiles::update_registered_files_in_db(const std::vector<FileRegistered
     if (!db)
         return;
 
-    db->ui_update_files(files);
+    // By group, there is a limit in the count of parameters of a request
+    for (size_t i = 0; i < files.size(); i += 50)
+        db->ui_update_files(std::vector<FileRegistered*>(files.begin() + i, files.begin() + std::min(i + 50, files.size())));
 }
 
 //---------------------------------------------------------------------------

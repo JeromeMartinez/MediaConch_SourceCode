@@ -198,6 +198,12 @@ MainWindow::~MainWindow()
 // Functions
 //***************************************************************************
 //---------------------------------------------------------------------------
+bool MainWindow::is_using_daemon()
+{
+    return MCL.get_use_daemon();
+}
+
+//---------------------------------------------------------------------------
 bool MainWindow::mil_has_curl_enabled()
 {
     return MCL.mil_has_curl_enabled();
