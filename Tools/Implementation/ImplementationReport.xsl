@@ -82,6 +82,8 @@
                           <xsl:otherwise>1</xsl:otherwise>
                         </xsl:choose>
                       </xsl:variable>
+                      <!-- EBML Elements, not searched in the content of the attached files -->
+                      <xsl:variable name="EBMLElements" select="mmt:MicroMediaTrace/descendant::mmt:b[not(ancestor::mmt:b[@n='FileData'])][mmt:b[1][@n='Header']/mmt:d[@n='Name']]"/>
                       <!-- EBML-ELEM-START -->
                       <xsl:call-template name="element_is_x">
                         <xsl:with-param name="icid">EBML-ELEM-START</xsl:with-param>
@@ -121,7 +123,7 @@
                         <xsl:with-param name="icid">EBML-MINVER-COHERANT</xsl:with-param>
                         <xsl:with-param name="version">1</xsl:with-param>
                         <xsl:with-param name="doctype_version" select="$DocTypeVersion"/>
-                        <xsl:with-param name="element" select="mmt:MicroMediaTrace//mmt:b[not(ancestor::mmt:b[@n='FileData'])][mmt:b[1][@n='Header']/mmt:d[@n='Name']]"/>
+                        <xsl:with-param name="element" select="$EBMLElements"/>
                       </xsl:call-template>
                       <!-- /EBML-MINVER-COHERANT -->
                       <!-- EBML-MAXVER-COHERANT -->
@@ -129,49 +131,49 @@
                         <xsl:with-param name="icid">EBML-MAXVER-COHERANT</xsl:with-param>
                         <xsl:with-param name="version">1</xsl:with-param>
                         <xsl:with-param name="doctype_version" select="$DocTypeVersion"/>
-                        <xsl:with-param name="element" select="mmt:MicroMediaTrace//mmt:b[not(ancestor::mmt:b[@n='FileData'])][mmt:b[1][@n='Header']/mmt:d[@n='Name']]"/>
+                        <xsl:with-param name="element" select="$EBMLElements"/>
                       </xsl:call-template>
                       <!-- /EBML-MAXVER-COHERANT -->
                       <!-- NO-JUNK-IN-FIXEDSIZE-MATROSKA -->
                       <xsl:call-template name="element_contains_no_junk">
                         <xsl:with-param name="icid">EBML-NO-JUNK-IN-FIXEDSIZE-ELEMENT</xsl:with-param>
                         <xsl:with-param name="version">1</xsl:with-param>
-                        <xsl:with-param name="element" select="mmt:MicroMediaTrace//mmt:b[not(ancestor::mmt:b[@n='FileData'])][@n!='Segment'][@n!='Cluster'][mmt:b[1][@n='Header']/mmt:d[@n='Name']][not(mmt:d)]"/>
+                        <xsl:with-param name="element" select="$EBMLElements[@n!='Segment'][@n!='Cluster'][not(mmt:d)]"/>
                       </xsl:call-template>
                       <!-- /NO-JUNK-IN-FIXEDSIZE-MATROSKA -->
                       <!-- EBML-ELEM-UNKNOWN-SIZE -->
                       <xsl:call-template name="size_is_not_unlimited">
                         <xsl:with-param name="icid">EBML-ELEM-UNKNOWN-SIZE</xsl:with-param>
                         <xsl:with-param name="version">1</xsl:with-param>
-                        <xsl:with-param name="element" select="mmt:MicroMediaTrace//mmt:b[not(ancestor::mmt:b[@n='FileData'])][@n!='Segment'][@n!='Cluster'][mmt:b[1][@n='Header']/mmt:d[@n='Name']][mmt:b[1][@n='Header']/mmt:d[@n='Size' and (.='Unlimited' or @*[starts-with(name(), 'i')]='Unlimited')]]"/>
+                        <xsl:with-param name="element" select="$EBMLElements[@n!='Segment'][@n!='Cluster'][mmt:b[1][@n='Header']/mmt:d[@n='Size' and (.='Unlimited' or @*[starts-with(name(), 'i')]='Unlimited')]]"/>
                       </xsl:call-template>
                       <!-- /EBML-ELEM-UNKNOWN-SIZE -->
                       <!-- EBML-ELEMENT-NONMULTIPLES -->
                       <xsl:call-template name="element_does_not_repeat_in_parent">
                         <xsl:with-param name="icid">EBML-ELEMENT-NONMULTIPLES</xsl:with-param>
                         <xsl:with-param name="version">1</xsl:with-param>
-                        <xsl:with-param name="element" select="mmt:MicroMediaTrace//mmt:b[not(ancestor::mmt:b[@n='FileData'])][mmt:b[1][@n='Header']/mmt:d[@n='Name']]"/>
+                        <xsl:with-param name="element" select="$EBMLElements"/>
                       </xsl:call-template>
                       <!-- /EBML-ELEMENT-NONMULTIPLES -->
                       <!-- EBML-ELEMENT-CONTAINS-MANDATES -->
                       <xsl:call-template name="element_contains_mandates">
                         <xsl:with-param name="icid">EBML-ELEMENT-CONTAINS-MANDATES</xsl:with-param>
                         <xsl:with-param name="version">1</xsl:with-param>
-                        <xsl:with-param name="element" select="mmt:MicroMediaTrace//mmt:b[not(ancestor::mmt:b[@n='FileData'])][mmt:b[1][@n='Header']/mmt:d[@n='Name']][not(mmt:d)]"/>
+                        <xsl:with-param name="element" select="$EBMLElements[not(mmt:d)]"/>
                       </xsl:call-template>
                       <!-- /EBML-ELEMENT-CONTAINS-MANDATES -->
                       <!-- EBML-ELEMENT-IN-SIZE-RANGE -->
                       <xsl:call-template name="element_at_correct_size">
                         <xsl:with-param name="icid">EBML-ELEMENT-IN-SIZE-RANGE</xsl:with-param>
                         <xsl:with-param name="version">1</xsl:with-param>
-                        <xsl:with-param name="element" select="mmt:MicroMediaTrace//mmt:b[not(ancestor::mmt:b[@n='FileData'])][mmt:b[1][@n='Header']/mmt:d[@n='Name']][mmt:d]"/>
+                        <xsl:with-param name="element" select="$EBMLElements[mmt:d]"/>
                       </xsl:call-template>
                       <!-- /EBML-ELEMENT-IN-SIZE-RANGE -->
                       <!-- EBML-ELEMENT-VALID-RANGE -->
                       <xsl:call-template name="element_in_correct_range">
                         <xsl:with-param name="icid">EBML-ELEMENT-VALID-RANGE</xsl:with-param>
                         <xsl:with-param name="version">1</xsl:with-param>
-                        <xsl:with-param name="element" select="mmt:MicroMediaTrace//mmt:b[not(ancestor::mmt:b[@n='FileData'])][mmt:b[1][@n='Header']/mmt:d[@n='Name']][mmt:d]"/>
+                        <xsl:with-param name="element" select="$EBMLElements[mmt:d]"/>
                       </xsl:call-template>
                       <!-- /EBML-ELEMENT-VALID-RANGE -->
                       <!-- EBML-VALID-MAXID -->
@@ -577,21 +579,15 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
-          <xsl:variable name="ParentElement">
-            <xsl:value-of select="../@n"/>
-          </xsl:variable>
-          <xsl:variable name="allowedParentElement">
-            <xsl:value-of select="substring-before(substring-after($ElementListWIthParents,concat('.',$ElementName,',')),'.')"/>
-          </xsl:variable>
-          <xsl:variable name="values">
-            <xsl:call-template name="EBMLElementValue">
-              <xsl:with-param name="ElementName" select="$ElementName"/>
-            </xsl:call-template>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
+          <xsl:variable name="ParentElement" select="string(../@n)"/>
+          <xsl:variable name="allowedParentElement" select="substring-before(substring-after($ElementListWIthParents,concat('.',$ElementName,',')),'.')"/>
           <xsl:if test="not(contains($GlobalElements,$ElementName))">
+            <xsl:variable name="values">
+              <xsl:call-template name="EBMLElementValue">
+                <xsl:with-param name="ElementName" select="$ElementName"/>
+              </xsl:call-template>
+            </xsl:variable>
             <xsl:choose>
               <xsl:when test="$allowedParentElement=$ParentElement or ( contains($RecursiveElements,concat(',',$ElementName,'.')) and $ElementName = $ParentElement )">
                 <test>
@@ -640,18 +636,14 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
-          <xsl:variable name="ElementMinver">
-            <xsl:value-of select="substring-before(substring-after($ElementListWithMinver,concat('.',$ElementName,',')),'.')"/>
-          </xsl:variable>
-          <xsl:variable name="values">
-            <xsl:call-template name="EBMLElementValue">
-              <xsl:with-param name="ElementName" select="$ElementName"/>
-            </xsl:call-template>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
+          <xsl:variable name="ElementMinver" select="substring-before(substring-after($ElementListWithMinver,concat('.',$ElementName,',')),'.')"/>
           <xsl:if test="contains($ElementListWithMinver,concat('.',$ElementName,','))">
+            <xsl:variable name="values">
+              <xsl:call-template name="EBMLElementValue">
+                <xsl:with-param name="ElementName" select="$ElementName"/>
+              </xsl:call-template>
+            </xsl:variable>
             <xsl:choose>
               <xsl:when test="$doctype_version >= $ElementMinver">
                 <test>
@@ -698,18 +690,14 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
-          <xsl:variable name="ElementMaxver">
-            <xsl:value-of select="substring-before(substring-after($ElementListWithMaxver,concat('.',$ElementName,',')),'.')"/>
-          </xsl:variable>
-          <xsl:variable name="values">
-            <xsl:call-template name="EBMLElementValue">
-              <xsl:with-param name="ElementName" select="$ElementName"/>
-            </xsl:call-template>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
+          <xsl:variable name="ElementMaxver" select="substring-before(substring-after($ElementListWithMaxver,concat('.',$ElementName,',')),'.')"/>
           <xsl:if test="contains($ElementListWithMaxver,concat('.',$ElementName,','))">
+            <xsl:variable name="values">
+              <xsl:call-template name="EBMLElementValue">
+                <xsl:with-param name="ElementName" select="$ElementName"/>
+              </xsl:call-template>
+            </xsl:variable>
             <xsl:choose>
               <xsl:when test="$doctype_version &lt;= $ElementMaxver">
                 <test>
@@ -754,24 +742,20 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
-          <xsl:variable name="ParentElement">
-            <xsl:value-of select="../@n"/>
-          </xsl:variable>
-          <xsl:variable name="SiblingNames">
-            <xsl:for-each select="../mmt:b[@n!='Header']">
-              <xsl:value-of select="@n"/>
-              <xsl:text> </xsl:text>
-            </xsl:for-each>
-          </xsl:variable>
-          <xsl:variable name="values">
-            <xsl:call-template name="EBMLElementValue">
-              <xsl:with-param name="ElementName" select="$ElementName"/>
-            </xsl:call-template>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
+          <xsl:variable name="ParentElement" select="string(../@n)"/>
           <xsl:if test="contains($NonRepeatingElements,concat(' ',$ElementName,' '))">
+            <xsl:variable name="SiblingNames">
+              <xsl:for-each select="../mmt:b[@n!='Header']">
+                <xsl:value-of select="@n"/>
+                <xsl:text> </xsl:text>
+              </xsl:for-each>
+            </xsl:variable>
+            <xsl:variable name="values">
+              <xsl:call-template name="EBMLElementValue">
+                <xsl:with-param name="ElementName" select="$ElementName"/>
+              </xsl:call-template>
+            </xsl:variable>
             <xsl:choose>
               <xsl:when test="not(contains(concat(' ',substring-after($SiblingNames,concat(' ',$ElementName,' '))),concat(' ',$ElementName,' ')))">
                 <test>
@@ -800,15 +784,7 @@
     <xsl:param name="icid"/>
     <xsl:param name="version"/>
     <xsl:param name="element"/>
-    <xsl:variable name="ElementsWithMandatoryChildrenWithoutDefaults">
-      <xsl:text> </xsl:text>
-      <xsl:for-each select="$lookupschema//element[not(@default)][@minOccurs>0]">
-        <xsl:value-of select="@parent"/>
-        <xsl:text>=</xsl:text>
-        <xsl:value-of select="@name"/>
-        <xsl:text>;</xsl:text>
-      </xsl:for-each>
-    </xsl:variable>
+    <xsl:variable name="MandatoryChildrenWithoutDefaults" select="$lookupschema//element[not(@default)][@minOccurs>0]"/>
     <xsl:variable name="ElementsThatContainMandates">
       <xsl:text> </xsl:text>
       <xsl:for-each select="$lookupschema//element[not(@default)][@minOccurs>0]">
@@ -821,12 +797,8 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
-          <xsl:variable name="ElementSize">
-            <xsl:value-of select="mmt:b[@n='Header']/mmt:d[@n='Size']"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
+          <xsl:variable name="ElementSize" select="string(mmt:b[@n='Header']/mmt:d[@n='Size'])"/>
           <xsl:if test="contains($ElementsThatContainMandates,$ElementName)">
             <xsl:variable name="CurrentElementChildren">
               <xsl:for-each select="mmt:b[@n!='Header']">
@@ -835,15 +807,10 @@
               </xsl:for-each>
             </xsl:variable>
             <xsl:variable name="mandatoryChildrenVINT">
-              <xsl:for-each select="str:tokenize($ElementsWithMandatoryChildrenWithoutDefaults, ';')">
-                <xsl:variable name="parent" select="substring-before(.,'=')"/>
-                <xsl:variable name="name" select="substring-after(.,'=')"/>
-                <xsl:if test="$parent=$ElementName">
-                  <xsl:value-of select="$name"/>
-                  <xsl:text> </xsl:text>
-                </xsl:if>
+              <xsl:for-each select="$MandatoryChildrenWithoutDefaults[@parent=$ElementName]">
+                <xsl:value-of select="@name"/>
+                <xsl:text> </xsl:text>
               </xsl:for-each>
-              <xsl:value-of select="substring-before(substring-after($ElementsWithMandatoryChildrenWithoutDefaults,concat($ElementName,':')),';')"/>
             </xsl:variable>
             <xsl:variable name="offset">
               <xsl:value-of select="@o"/>
@@ -907,9 +874,7 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
           <xsl:if test="mmt:b[@n='Junk']">
             <xsl:variable name="offset">
               <xsl:value-of select="@o"/>
@@ -968,19 +933,11 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
-          <xsl:variable name="type">
-            <xsl:value-of select="substring-before(substring-after($ElementsWithTypes,concat(';',$ElementName,'=')),';')"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
+          <xsl:variable name="type" select="substring-before(substring-after($ElementsWithTypes,concat(';',$ElementName,'=')),';')"/>
           <xsl:if test="contains($ElementsWithSizeRestrictions,concat(';',$ElementName,'=')) or $type='uinteger' or $type='integer' or $type='float'">
-            <xsl:variable name="ElementSize">
-              <xsl:value-of select="mmt:b[@n='Header']/mmt:d[@n='Size']"/>
-            </xsl:variable>
-            <xsl:variable name="allowedElementSize">
-              <xsl:value-of select="substring-before(substring-after($ElementsWithSizeRestrictions,concat(';',$ElementName,'=')),';')"/>
-            </xsl:variable>
+            <xsl:variable name="ElementSize" select="string(mmt:b[@n='Header']/mmt:d[@n='Size'])"/>
+            <xsl:variable name="allowedElementSize" select="substring-before(substring-after($ElementsWithSizeRestrictions,concat(';',$ElementName,'=')),';')"/>
             <xsl:variable name="values">
               <xsl:call-template name="EBMLElementValue">
                 <xsl:with-param name="ElementName" select="$ElementName"/>
@@ -1108,9 +1065,7 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
           <xsl:variable name="ElementData">
             <xsl:value-of select="mmt:d"/>
           </xsl:variable>
@@ -1287,9 +1242,7 @@
       </xsl:with-param>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
           <xsl:variable name="ElementValue">
             <xsl:value-of select="mmt:d"/>
           </xsl:variable>
@@ -1345,9 +1298,7 @@
       </xsl:with-param>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
           <xsl:variable name="values">
             <xsl:call-template name="EBMLElementValue">
               <xsl:with-param name="ElementName" select="$ElementName"/>
@@ -1387,12 +1338,8 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
-          <xsl:variable name="ParentElement">
-            <xsl:value-of select="../@n"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
+          <xsl:variable name="ParentElement" select="string(../@n)"/>
           <xsl:variable name="values">
             <xsl:call-template name="EBMLElementValue">
               <xsl:with-param name="ElementName" select="$ElementName"/>
@@ -1515,12 +1462,8 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
-          <xsl:variable name="ParentElement">
-            <xsl:value-of select="../@n"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
+          <xsl:variable name="ParentElement" select="string(../@n)"/>
           <xsl:variable name="info">
             <xsl:value-of select="@i"/>
           </xsl:variable>
@@ -1568,9 +1511,7 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
           <xsl:variable name="element_size_is_unlimited" select="count(mmt:b[1][@n='Header']/mmt:d[@n='Size' and (.='Unlimited' or @*[starts-with(name(), 'i')]='Unlimited')]) &gt; 0"/>
           <xsl:variable name="values">
             <xsl:for-each select="parent::mmt:b">
@@ -1806,24 +1747,9 @@
     <xsl:param name="dec"/>
     <xsl:if test="$dec &gt; 0">
       <xsl:call-template name="DecToHex">
-        <xsl:with-param name="dec" select="format-number(floor($dec div 16),'#')"/>
+        <xsl:with-param name="dec" select="floor($dec div 16)"/>
       </xsl:call-template>
-      <xsl:choose>
-        <xsl:when test="$dec mod 16 &lt; 10">
-          <xsl:value-of select="format-number(format-number($dec,'#') mod 16,'#')"/>
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:choose>
-            <xsl:when test="$dec mod 16 = 10">A</xsl:when>
-            <xsl:when test="$dec mod 16 = 11">B</xsl:when>
-            <xsl:when test="$dec mod 16 = 12">C</xsl:when>
-            <xsl:when test="$dec mod 16 = 13">D</xsl:when>
-            <xsl:when test="$dec mod 16 = 14">E</xsl:when>
-            <xsl:when test="$dec mod 16 = 15">F</xsl:when>
-            <xsl:otherwise>A</xsl:otherwise>
-          </xsl:choose>
-        </xsl:otherwise>
-      </xsl:choose>
+      <xsl:value-of select="substring('0123456789ABCDEF',$dec mod 16 + 1,1)"/>
     </xsl:if>
   </xsl:template>
   <xsl:template name="DecToVINT">
@@ -1937,9 +1863,7 @@
       <xsl:with-param name="version" select="$version"/>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
           <xsl:variable name="values">
             <xsl:call-template name="EBMLElementValue">
               <xsl:with-param name="ElementName" select="$ElementName"/>
@@ -1980,9 +1904,7 @@
       </xsl:with-param>
       <xsl:with-param name="test">
         <xsl:for-each select="$element">
-          <xsl:variable name="ElementName">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
+          <xsl:variable name="ElementName" select="string(@n)"/>
           <xsl:variable name="values">
             <xsl:call-template name="EBMLElementValue">
               <xsl:with-param name="ElementName" select="$ElementName"/>
@@ -2123,9 +2045,7 @@
       </xsl:attribute>
       <xsl:attribute name="context">
         <xsl:for-each select="ancestor-or-self::mmt:b">
-          <xsl:variable name="elementname">
-            <xsl:value-of select="@n"/>
-          </xsl:variable>
+          <xsl:variable name="elementname" select="string(@n)"/>
           <xsl:text>/</xsl:text>
           <xsl:value-of select="@n"/>
           <xsl:text>[</xsl:text>
